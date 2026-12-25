@@ -1,0 +1,11 @@
+# Environment variables & secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# Dependencies & build output
+node_modules/
+dist/
+.output/
+.vercel/
+.tanstack/

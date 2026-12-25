@@ -1,0 +1,878 @@
+import { createServerFn } from "@tanstack/react-start";
+import { authMiddleware } from "@/lib/auth/middleware";
+
+function rec(input: unknown): Record<string, unknown> {
+  return input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+}
+function str(v: unknown): string {
+  return typeof v === "string" ? v : "";
+}
+function num(v: unknown): number {
+  return typeof v === "number" ? v : Number(v);
+}
+function bool(v: unknown): boolean {
+  return v === true;
+}
+
+export const listPlans = createServerFn({ method: "GET" }).handler(async () => {
+  const { listPlansPublic } = await import("./data.server");
+  return listPlansPublic();
+});
+
+export const loadWorkspace = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { loadWorkspace: load } = await import("./data.server");
+    return load(context.userId);
+  });
+
+export const saveOnboarding = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { name: string; timezone: string; currency: string; locale: string; focus: string[]; sample: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { saveOnboarding: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateProfile = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { name: string; timezone: string; currency: string; locale: string; theme: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateProfile: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const setWidgets = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { widgets: string[] }) => input)
+  .handler(async ({ context, data }) => {
+    const { setWidgets: run } = await import("./data.server");
+    return run(context.userId, data.widgets);
+  });
+
+export const setPlan = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { planId: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { setPlan: run } = await import("./data.server");
+    return run(context.userId, data.planId);
+  });
+
+export const createTask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => rec(input))
+  .handler(async ({ context, data }) => {
+    const { createTask: run } = await import("./data.server");
+    return run(context.userId, {
+      title: str(data.title),
+      notes: str(data.notes),
+      priority: str(data.priority),
+      dueAt: str(data.dueAt) || null,
+      category: str(data.category),
+      recurrence: str(data.recurrence),
+      visibility: str(data.visibility),
+      status: str(data.status),
+    });
+  });
+
+export const updateTask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => rec(input))
+  .handler(async ({ context, data }) => {
+    const { updateTask: run } = await import("./data.server");
+    return run(context.userId, {
+      id: num(data.id),
+      title: str(data.title),
+      notes: str(data.notes),
+      priority: str(data.priority),
+      dueAt: str(data.dueAt) || null,
+      category: str(data.category),
+      recurrence: str(data.recurrence),
+      visibility: str(data.visibility),
+      status: str(data.status),
+    });
+  });
+
+export const setTaskStatus = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; status: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { setTaskStatus: run } = await import("./data.server");
+    return run(context.userId, data.id, data.status);
+  });
+
+export const scheduleTask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; start: string | null; end: string | null }) => input)
+  .handler(async ({ context, data }) => {
+    const { scheduleTask: run } = await import("./data.server");
+    return run(context.userId, data.id, data.start, data.end);
+  });
+
+export const deleteTask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteTask: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createSubtask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { taskId: number; title: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createSubtask: run } = await import("./data.server");
+    return run(context.userId, data.taskId, data.title);
+  });
+
+export const toggleSubtask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; done: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { toggleSubtask: run } = await import("./data.server");
+    return run(context.userId, data.id, data.done);
+  });
+
+export const deleteSubtask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteSubtask: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createEvent = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => rec(input))
+  .handler(async ({ context, data }) => {
+    const { createEvent: run } = await import("./data.server");
+    return run(context.userId, {
+      title: str(data.title),
+      location: str(data.location),
+      notes: str(data.notes),
+      startsAt: str(data.startsAt),
+      endsAt: str(data.endsAt),
+      allDay: bool(data.allDay),
+      recurrence: str(data.recurrence),
+      reminderMinutes: data.reminderMinutes == null || data.reminderMinutes === "" ? null : num(data.reminderMinutes),
+      visibility: str(data.visibility),
+    });
+  });
+
+export const updateEvent = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => rec(input))
+  .handler(async ({ context, data }) => {
+    const { updateEvent: run } = await import("./data.server");
+    return run(context.userId, {
+      id: num(data.id),
+      title: str(data.title),
+      location: str(data.location),
+      notes: str(data.notes),
+      startsAt: str(data.startsAt),
+      endsAt: str(data.endsAt),
+      recurrence: str(data.recurrence),
+      reminderMinutes: data.reminderMinutes == null || data.reminderMinutes === "" ? null : num(data.reminderMinutes),
+      visibility: str(data.visibility),
+    });
+  });
+
+export const deleteEvent = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteEvent: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createReminder = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { title: string; remindAt: string; visibility?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createReminder: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const toggleReminder = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; done: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { toggleReminder: run } = await import("./data.server");
+    return run(context.userId, data.id, data.done);
+  });
+
+export const deleteReminder = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteReminder: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createMemory = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { title: string; body: string; folder: string; tags: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createMemory: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateMemory = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; title: string; body: string; folder: string; tags: string; pinned: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateMemory: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const deleteMemory = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteMemory: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createDocument = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    filename: string;
+    mime: string;
+    sizeBytes: number;
+    textContent: string;
+    dataUrl: string;
+    tags: string;
+    category: string;
+    expiresOn: string | null;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { createDocument: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const getDocument = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { getDocument: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const deleteDocument = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteDocument: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createTransaction = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { kind: string; amount: string; currency?: string; category?: string; note?: string; occurredOn?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createTransaction: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const deleteTransaction = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteTransaction: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const upsertBudget = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { category: string; amount: string; month: string; currency?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { upsertBudget: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const createBill = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { name: string; amount: string; currency?: string; cadence?: string; nextDue: string; category?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createBill: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const markBillPaid = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { markBillPaid: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const deleteBill = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteBill: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createGoal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { title: string; details?: string; deadline?: string | null }) => input)
+  .handler(async ({ context, data }) => {
+    const { createGoal: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateGoal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; title: string; details: string; deadline: string | null; status: string; progress: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateGoal: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const deleteGoal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteGoal: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const toggleMilestone = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; done: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { toggleMilestone: run } = await import("./data.server");
+    return run(context.userId, data.id, data.done);
+  });
+
+export const deleteMilestone = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteMilestone: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createHabit = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { title: string; cadence: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createHabit: run } = await import("./data.server");
+    return run(context.userId, data.title, data.cadence);
+  });
+
+export const toggleHabit = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { habitId: number; day: string; on: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { toggleHabit: run } = await import("./data.server");
+    return run(context.userId, data.habitId, data.day, data.on);
+  });
+
+export const deleteHabit = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteHabit: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createTrip = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => rec(input))
+  .handler(async ({ context, data }) => {
+    const { createTrip: run } = await import("./data.server");
+    return run(context.userId, {
+      title: str(data.title),
+      destination: str(data.destination),
+      startsOn: str(data.startsOn) || null,
+      endsOn: str(data.endsOn) || null,
+      budget: str(data.budget),
+      notes: str(data.notes),
+      currency: str(data.currency),
+    });
+  });
+
+export const updateTrip = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => rec(input))
+  .handler(async ({ context, data }) => {
+    const { updateTrip: run } = await import("./data.server");
+    return run(context.userId, {
+      id: num(data.id),
+      title: str(data.title),
+      destination: str(data.destination),
+      startsOn: str(data.startsOn) || null,
+      endsOn: str(data.endsOn) || null,
+      budget: str(data.budget),
+      notes: str(data.notes),
+      status: str(data.status),
+      currency: str(data.currency),
+    });
+  });
+
+export const deleteTrip = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteTrip: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createTripItem = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { tripId: number; kind: string; title: string; detail?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createTripItem: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const toggleTripItem = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; done: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { toggleTripItem: run } = await import("./data.server");
+    return run(context.userId, data.id, data.done);
+  });
+
+export const deleteTripItem = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteTripItem: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createAutomation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { name: string; triggerType: string; config: Record<string, number> }) => input)
+  .handler(async ({ context, data }) => {
+    const { createAutomation: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const toggleAutomation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; enabled: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { toggleAutomation: run } = await import("./data.server");
+    return run(context.userId, data.id, data.enabled);
+  });
+
+export const deleteAutomation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteAutomation: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const runAutomations = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { force: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { runAutomations: run } = await import("./data.server");
+    return run(context.userId, data.force);
+  });
+
+export const markNotificationsRead = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { markNotificationsRead: run } = await import("./data.server");
+    return run(context.userId);
+  });
+
+export const listMessages = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { conversationId: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { listMessages: run } = await import("./data.server");
+    return run(context.userId, data.conversationId);
+  });
+
+export const deleteConversation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteConversation: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const sendMessage = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { text: string; conversationId: number | null }) => input)
+  .handler(async ({ context, data }) => {
+    const { runAssistant } = await import("./ai.server");
+    return runAssistant(context.userId, data.text, data.conversationId);
+  });
+
+export const applyProposal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { blocks: { title: string; start: string; end: string }[] }) => input)
+  .handler(async ({ context, data }) => {
+    const { applyProposal: run } = await import("./ai.server");
+    return run(context.userId, data.blocks);
+  });
+
+export const confirmDelete = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { type: string; id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteOwned } = await import("./data.server");
+    return deleteOwned(context.userId, data.type, data.id);
+  });
+
+export const undoCreated = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { items: { type: string; id: number }[] }) => input)
+  .handler(async ({ context, data }) => {
+    const { undoCreated: run } = await import("./data.server");
+    return run(context.userId, data.items);
+  });
+
+export const rewriteBriefing = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { draft: string; day: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { rewriteBriefing: run } = await import("./ai.server");
+    return run(context.userId, data.draft, data.day);
+  });
+
+export const summarizeDocument = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { summarizeDocument: run } = await import("./ai.server");
+    return run(context.userId, data.id);
+  });
+
+export const summarizeMemory = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { title: string; body: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { summarizeMemory: run } = await import("./ai.server");
+    return run(context.userId, data.title, data.body);
+  });
+
+export const draftRoadmap = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { title: string; details: string; deadline: string | null }) => input)
+  .handler(async ({ context, data }) => {
+    const { draftRoadmap: run } = await import("./ai.server");
+    return run(context.userId, data.title, data.details, data.deadline);
+  });
+
+export const saveRoadmap = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { goalId: number; milestones: { title: string; dueOn?: string | null }[] }) => input)
+  .handler(async ({ context, data }) => {
+    const { saveRoadmap: run } = await import("./ai.server");
+    return run(context.userId, data.goalId, data.milestones);
+  });
+
+export const seedSample = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { seedSample: run } = await import("./data.server");
+    return run(context.userId);
+  });
+
+export const clearSample = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { clearSample: run } = await import("./data.server");
+    return run(context.userId);
+  });
+
+export const exportData = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { exportData: run } = await import("./data.server");
+    return run(context.userId);
+  });
+
+export const deleteAccount = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { phrase: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteAccount: run } = await import("./data.server");
+    return run(context.userId, data.phrase);
+  });
+
+export const createHousehold = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { name: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createHousehold: run } = await import("./data.server");
+    return run(context.userId, data.name);
+  });
+
+export const joinHousehold = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { code: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { joinHousehold: run } = await import("./data.server");
+    return run(context.userId, data.code);
+  });
+
+export const leaveHousehold = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { leaveHousehold: run } = await import("./data.server");
+    return run(context.userId);
+  });
+
+export const createSupport = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { subject: string; body: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createSupport: run } = await import("./data.server");
+    return run(context.userId, data.subject, data.body);
+  });
+
+export const loadAdmin = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { loadAdmin: run } = await import("./data.server");
+    return run(context.userId);
+  });
+
+export const updatePlanLimits = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: string; aiDaily: number; memoryLimit: number; automationLimit: number; docLimit: number; taskLimit: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { updatePlanLimits: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const setSupportStatus = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; status: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { setSupportStatus: run } = await import("./data.server");
+    return run(context.userId, data.id, data.status);
+  });
+
+export const saveCalendarConnection = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { provider: "google" | "outlook"; label?: string; feedUrl: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { saveCalendarConnection: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const deleteCalendarConnection = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { provider: "google" | "outlook" }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteCalendarConnection: run } = await import("./data.server");
+    return run(context.userId, data.provider);
+  });
+
+export const syncCalendarConnection = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { provider: "google" | "outlook" }) => input)
+  .handler(async ({ context, data }) => {
+    const { syncCalendarConnection: run } = await import("./data.server");
+    return run(context.userId, data.provider);
+  });
+
+export const importIcsEvents = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { provider: "google" | "outlook"; icsText: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { importIcsEvents: run } = await import("./data.server");
+    return run(context.userId, data.provider, data.icsText);
+  });
+
+export const exportIcsCalendar = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { exportIcsCalendar: run } = await import("./data.server");
+    return run(context.userId);
+  });
+
+export const draftEmailWithAi = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { instruction: string; recipientName?: string; recipientEmail?: string; tone?: string; provider?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { draftEmailWithAi: run } = await import("./ai.server");
+    return run(context.userId, data);
+  });
+
+export const updateEmailDraft = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; recipientName?: string; recipientEmail?: string; subject: string; body: string; provider?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateEmailDraft: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const markEmailDraftSent = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { markEmailDraftSent: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const deleteEmailDraft = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteEmailDraft: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createContact = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { name: string; email?: string; role?: string; relationship?: string; preferredTone?: string; signature?: string; notes?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createContact: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateContact = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; name: string; email?: string; role?: string; relationship?: string; preferredTone?: string; signature?: string; notes?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateContact: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const deleteContact = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteContact: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createProject = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { name: string; description?: string; priority?: string; deadline?: string | null; color?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createProject: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateProject = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; name: string; description?: string; status?: string; priority?: string; deadline?: string | null; progress?: number; color?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateProject: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const deleteProject = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteProject: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const createTripExpense = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { tripId: number; title: string; category?: string; amount: string; currency: string; spentOn?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createTripExpense: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const deleteTripExpense = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteTripExpense: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const markEmailDraftOpened = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { markEmailDraftOpened: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const setMemoryArchive = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; archived: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { setMemoryArchive: run } = await import("./data.server");
+    return run(context.userId, data.id, data.archived);
+  });
+
+export const trashMemory = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { trashMemory: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const restoreMemory = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { restoreMemory: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const duplicateTask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { duplicateTask: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const bulkCompleteTasks = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { ids: number[] }) => input)
+  .handler(async ({ context, data }) => {
+    const { bulkCompleteTasks: run } = await import("./data.server");
+    return run(context.userId, data.ids);
+  });
+
+export const saveNotificationPrefs = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { bills: boolean; tasks: boolean; calendar: boolean; goals: boolean; budgets: boolean; proactive: boolean; emailDrafts: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { saveNotificationPrefs: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateTaskExtras = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; estimatedMinutes?: number | null; projectId?: number | null; startAt?: string | null }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateTaskExtras: run } = await import("./data.server");
+    return run(context.userId, data.id, data);
+  });
+
+export const updateTripMeta = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; companions?: string; transport?: string; accommodation?: string; bookingRefs?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateTripMeta: run } = await import("./data.server");
+    return run(context.userId, data.id, data);
+  });
+
+export const updateContactExtras = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; firstName?: string; lastName?: string; organization?: string; phone?: string; category?: string; favorite?: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateContactExtras: run } = await import("./data.server");
+    return run(context.userId, data.id, data);
+  });
+
+export const saveDocumentOcrText = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; text: string; status: "done" | "error" }) => input)
+  .handler(async ({ context, data }) => {
+    const { saveDocumentOcrText: run } = await import("./data.server");
+    return run(context.userId, data.id, data.text, data.status);
+  });

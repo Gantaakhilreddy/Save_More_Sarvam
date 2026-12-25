@@ -1,0 +1,539 @@
+
+> build
+> node scripts/with-app-env.mjs vite build && node scripts/copy-pglite-assets.mjs && npm run db:migrate
+
+[nitro:vercel] i Using nodejs24.x runtime.
+[nitro:vercel] i Using web entry format.
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 2442 modules transformed.
+rendering chunks...
+computing gzip size...
+.vercel/output/static/assets/styles-BNlcgbro.css            68.75 kB │ gzip:  12.91 kB
+.vercel/output/static/assets/check-dmDwTvAl.js               0.12 kB │ gzip:   0.13 kB
+.vercel/output/static/assets/useRouter-jaJOabez.js           0.14 kB │ gzip:   0.13 kB
+.vercel/output/static/assets/arrow-right-B9tR0ihf.js         0.16 kB │ gzip:   0.15 kB
+.vercel/output/static/assets/search-DRztSMLp.js              0.17 kB │ gzip:   0.16 kB
+.vercel/output/static/assets/chevron-right-DaiYcsiy.js       0.20 kB │ gzip:   0.17 kB
+.vercel/output/static/assets/mail-DgLIQ1IH.js                0.21 kB │ gzip:   0.19 kB
+.vercel/output/static/assets/target-AsRmuCgq.js              0.22 kB │ gzip:   0.15 kB
+.vercel/output/static/assets/library-DQ00saFt.js             0.22 kB │ gzip:   0.17 kB
+.vercel/output/static/assets/calendar-BWdnkwSR.js            0.25 kB │ gzip:   0.20 kB
+.vercel/output/static/assets/list-checks-Co2Uarug.js         0.27 kB │ gzip:   0.18 kB
+.vercel/output/static/assets/wallet-DErxCTpa.js              0.28 kB │ gzip:   0.20 kB
+.vercel/output/static/assets/shield-check-DajNadwl.js        0.31 kB │ gzip:   0.24 kB
+.vercel/output/static/assets/file-text-C-4_UKO7.js           0.33 kB │ gzip:   0.21 kB
+.vercel/output/static/assets/useNavigate-BBZJ5-yx.js         0.39 kB │ gzip:   0.28 kB
+.vercel/output/static/assets/trash-2-OXQzZzm6.js             0.45 kB │ gzip:   0.28 kB
+.vercel/output/static/assets/use-current-user-BbHdK_z1.js    0.46 kB │ gzip:   0.30 kB
+.vercel/output/static/assets/workflow-BRlpWp04.js            0.50 kB │ gzip:   0.32 kB
+.vercel/output/static/assets/sparkles-DCT2hLka.js            0.50 kB │ gzip:   0.29 kB
+.vercel/output/static/assets/mark-VsdlcJnp.js                0.55 kB │ gzip:   0.34 kB
+.vercel/output/static/assets/store-kBxMEodJ.js               1.19 kB │ gzip:   0.66 kB
+.vercel/output/static/assets/gates-8bQp24ez.js               1.30 kB │ gzip:   0.75 kB
+.vercel/output/static/assets/integrations-9wFJFcpb.js        1.50 kB │ gzip:   0.63 kB
+.vercel/output/static/assets/billing-BVw8DEx_.js             1.70 kB │ gzip:   0.78 kB
+.vercel/output/static/assets/useMatch-CdC5-NA0.js            2.37 kB │ gzip:   1.07 kB
+.vercel/output/static/assets/confirm-action-b3wLcHNy.js      2.99 kB │ gzip:   1.17 kB
+.vercel/output/static/assets/memory-BkuL4Fwr.js              3.68 kB │ gzip:   1.53 kB
+.vercel/output/static/assets/admin-72Y4UMfp.js               3.81 kB │ gzip:   1.40 kB
+.vercel/output/static/assets/react-dom-B2N4We4l.js           3.85 kB │ gzip:   1.39 kB
+.vercel/output/static/assets/documents-D04lLRXy.js           3.96 kB │ gzip:   1.81 kB
+.vercel/output/static/assets/preload-helper-ruW5tY3o.js      4.15 kB │ gzip:   2.05 kB
+.vercel/output/static/assets/logic-DScdkdyp.js               4.23 kB │ gzip:   1.84 kB
+.vercel/output/static/assets/login-CQH58IYY.js               4.29 kB │ gzip:   1.62 kB
+.vercel/output/static/assets/Match-FmrxPmKI.js               4.66 kB │ gzip:   1.83 kB
+.vercel/output/static/assets/onboarding-BAHxSilj.js          4.89 kB │ gzip:   1.80 kB
+.vercel/output/static/assets/email-draft-card-a68pYf-_.js    5.52 kB │ gzip:   2.13 kB
+.vercel/output/static/assets/travel-Ck7qJLCx.js              5.70 kB │ gzip:   2.08 kB
+.vercel/output/static/assets/day-BVGtG10s.js                 6.02 kB │ gzip:   2.37 kB
+.vercel/output/static/assets/login-WErmCQcr.js               6.28 kB │ gzip:   2.52 kB
+.vercel/output/static/assets/goals-rXPmA1oH.js               7.39 kB │ gzip:   2.48 kB
+.vercel/output/static/assets/react-D-Fs45tc.js               8.59 kB │ gzip:   3.31 kB
+.vercel/output/static/assets/settings-y7XwquFp.js            9.57 kB │ gzip:   2.75 kB
+.vercel/output/static/assets/routes-DY4gr4rL.js             13.02 kB │ gzip:   4.24 kB
+.vercel/output/static/assets/home-K6P85tIm.js               13.25 kB │ gzip:   3.78 kB
+.vercel/output/static/assets/automations-C_wKFwvQ.js        14.64 kB │ gzip:   4.47 kB
+.vercel/output/static/assets/assistant-DWWwlP0A.js          14.86 kB │ gzip:   5.78 kB
+.vercel/output/static/assets/api-B_2T9Jb1.js                15.20 kB │ gzip:   6.27 kB
+.vercel/output/static/assets/calendar-BM8aZODe.js           17.16 kB │ gzip:   5.60 kB
+.vercel/output/static/assets/_authenticated-Bw7VZGhd.js     17.73 kB │ gzip:   5.61 kB
+.vercel/output/static/assets/tasks-D_jflopf.js              18.20 kB │ gzip:   5.54 kB
+.vercel/output/static/assets/client-DCpq30OL.js             32.76 kB │ gzip:  12.36 kB
+.vercel/output/static/assets/dist-C-nFzZC8.js               33.56 kB │ gzip:   9.36 kB
+.vercel/output/static/assets/createClientRpc-u5JO08Yo.js    41.59 kB │ gzip:  13.94 kB
+.vercel/output/static/assets/link-D7tRGy68.js               62.54 kB │ gzip:  22.45 kB
+.vercel/output/static/assets/ui-CyVEEZ_q.js                 78.96 kB │ gzip:  25.79 kB
+.vercel/output/static/assets/index-B9d84RZH.js             319.33 kB │ gzip:  98.42 kB
+.vercel/output/static/assets/money-Cbk_OEf2.js             380.05 kB │ gzip: 100.91 kB
+
+[INEFFECTIVE_CHUNK_OPTIMIZATION] `avoidRedundantChunkLoads` cannot fold modules into the chunks that already load them: the chunk graph it plans on has 1 import cycle(s) before any fold. A module loaded as an entry keeps every re-export, used or not, so an unused re-export still counts as an import. Break the cycle there: import the value from the module that declares it, or remove the re-export.
+  Cycle 1:
+    src/lib/auth/client.ts re-exports from src/lib/auth/providers.ts
+    src/lib/auth/use-current-user.ts imports src/lib/auth/client.ts
+    src/routes/login.tsx?tsr-split=component imports src/lib/auth/use-current-user.ts
+    src/routes/login.tsx?tsr-split=component imports src/lib/auth/client.ts
+
+✓ built in 4.08s
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 373 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/assets/styles-BNlcgbro.css                      68.75 kB │ gzip: 12.91 kB
+node_modules/.nitro/vite/services/ssr/assets/kysely-adapter-Cj_QZw5p.js                0.05 kB │ gzip:  0.07 kB
+node_modules/.nitro/vite/services/ssr/assets/start-COmmreO7.js                         0.12 kB │ gzip:  0.12 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-CeyhLWeJ.js         0.20 kB │ gzip:  0.14 kB
+node_modules/.nitro/vite/services/ssr/assets/rolldown-runtime-D3KUYPsf.js              0.41 kB │ gzip:  0.28 kB
+node_modules/.nitro/vite/services/ssr/assets/mark-PqCMsXfR.js                          0.82 kB │ gzip:  0.43 kB
+node_modules/.nitro/vite/services/ssr/assets/store-Cs1XTi-g.js                         1.10 kB │ gzip:  0.50 kB
+node_modules/.nitro/vite/services/ssr/assets/middleware-QUGzZhRk.js                    1.91 kB │ gzip:  0.97 kB
+node_modules/.nitro/vite/services/ssr/assets/isolation.server-DhB7Hjg2.js              1.99 kB │ gzip:  1.04 kB
+node_modules/.nitro/vite/services/ssr/assets/confirm-action-D3Yqjhz4.js                2.18 kB │ gzip:  0.87 kB
+node_modules/.nitro/vite/services/ssr/assets/use-current-user-Dts64vTn.js              2.22 kB │ gzip:  0.98 kB
+node_modules/.nitro/vite/services/ssr/assets/billing-Cau7HZnF.js                       2.57 kB │ gzip:  0.98 kB
+node_modules/.nitro/vite/services/ssr/assets/gates-BOIUr4XE.js                         3.13 kB │ gzip:  1.51 kB
+node_modules/.nitro/vite/services/ssr/assets/admin-CHffBgtV.js                         5.81 kB │ gzip:  1.73 kB
+node_modules/.nitro/vite/services/ssr/assets/documents-D-EclHAo.js                     6.27 kB │ gzip:  2.30 kB
+node_modules/.nitro/vite/services/ssr/assets/memory-CpSzWjkW.js                        6.28 kB │ gzip:  1.98 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-DPe4Iurq.js    7.27 kB │ gzip:  1.44 kB
+node_modules/.nitro/vite/services/ssr/assets/onboarding-6sYT42ND.js                    7.59 kB │ gzip:  2.23 kB
+node_modules/.nitro/vite/services/ssr/assets/email-draft-card-BwALJRIT.js              8.12 kB │ gzip:  2.32 kB
+node_modules/.nitro/vite/services/ssr/assets/day-eYFMW-KO.js                           8.42 kB │ gzip:  2.73 kB
+node_modules/.nitro/vite/services/ssr/assets/login-5n8zD9Sa.js                         9.11 kB │ gzip:  2.94 kB
+node_modules/.nitro/vite/services/ssr/assets/ui-DW5mkh08.js                            9.54 kB │ gzip:  2.83 kB
+node_modules/.nitro/vite/services/ssr/assets/travel-C3yQ72NN.js                        9.86 kB │ gzip:  2.72 kB
+node_modules/.nitro/vite/services/ssr/assets/money-CuyoHhLR.js                        11.69 kB │ gzip:  2.96 kB
+node_modules/.nitro/vite/services/ssr/assets/goals-IC77y_Yz.js                        12.69 kB │ gzip:  3.27 kB
+node_modules/.nitro/vite/services/ssr/assets/settings-CpxtUtxO.js                     14.99 kB │ gzip:  3.41 kB
+node_modules/.nitro/vite/services/ssr/assets/url-DSXRPpRt.js                          15.73 kB │ gzip:  4.92 kB
+node_modules/.nitro/vite/services/ssr/assets/home-1C5MDiCq.js                         18.98 kB │ gzip:  4.34 kB
+node_modules/.nitro/vite/services/ssr/assets/api-DiejBSEQ.js                          19.28 kB │ gzip:  5.02 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-X06KGdrW.js                       19.65 kB │ gzip:  5.13 kB
+node_modules/.nitro/vite/services/ssr/assets/assistant-CV894o5Q.js                    22.23 kB │ gzip:  6.69 kB
+node_modules/.nitro/vite/services/ssr/assets/automations-DIpW6Bj3.js                  22.27 kB │ gzip:  5.15 kB
+node_modules/.nitro/vite/services/ssr/assets/_authenticated-CCeThmrR.js               22.41 kB │ gzip:  5.63 kB
+node_modules/.nitro/vite/services/ssr/assets/db-BzKKaQMH.js                           24.73 kB │ gzip:  6.54 kB
+node_modules/.nitro/vite/services/ssr/assets/calendar-COdtz-GR.js                     25.07 kB │ gzip:  6.46 kB
+node_modules/.nitro/vite/services/ssr/assets/router-LXI2T9Xc.js                       28.78 kB │ gzip:  8.30 kB
+node_modules/.nitro/vite/services/ssr/assets/tasks-C3jho-IN.js                        29.70 kB │ gzip:  6.91 kB
+node_modules/.nitro/vite/services/ssr/assets/client-CxdMc33_.js                       37.60 kB │ gzip: 11.62 kB
+node_modules/.nitro/vite/services/ssr/assets/ai.server-wFyAEP17.js                    46.90 kB │ gzip: 12.70 kB
+node_modules/.nitro/vite/services/ssr/assets/api-8f77mF_m.js                          53.91 kB │ gzip:  7.80 kB
+node_modules/.nitro/vite/services/ssr/assets/data.server-qF9zpZvS.js                 105.55 kB │ gzip: 23.83 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       116.67 kB │ gzip: 30.97 kB
+node_modules/.nitro/vite/services/ssr/assets/verify.server-BDHbvSri.js               347.62 kB │ gzip: 81.96 kB
+
+✓ built in 6.01s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 5.8s of the 6.0s build (97%).
+
+  total  %build  calls  avg  max  callback
+      -       -   1501    -    -  plugin tanstack-start-core:import-protection · resolveId
+      -       -      4    -    -  plugin vite:asset · load
+      -       -     19    -    -  plugin tanstack-start-core::server-fn:ssr · transform
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+
+[nitro] o Building [Nitro] (preset: vercel, compatibility: 2026-12-23)
+[nitro] √ Generated public .vercel/output/static
+vite v8.4.4 building nitro environment for production...
+`output.codeSplitting.groups[0].name` is a function. Set `output.codeSplitting.groups[0].debugName` so the bundler timing report can identify this group.
+transforming...
+✓ 2902 modules transformed.
+i Tracing dependencies:
+- tslib (2.9.1)
+√ Traced 1 dependencies (4 files) in 123ms.
+i Ensure your production environment matches the builder OS and architecture (win32-x64) to avoid native module issues.
+rendering chunks...
+computing gzip size...
+.vercel/output/functions/__server.func/_ssr/kysely-adapter-Cj_QZw5p.mjs                0.11 kB │ gzip:   0.11 kB
+.vercel/output/functions/__server.func/_ssr/start-COmmreO7.mjs                         0.12 kB │ gzip:   0.11 kB
+.vercel/output/functions/__server.func/_ssr/empty-plugin-adapters-CeyhLWeJ.mjs         0.21 kB │ gzip:   0.15 kB
+.vercel/output/functions/__server.func/_chunks/core.mjs                                0.23 kB │ gzip:   0.17 kB
+.vercel/output/functions/__server.func/_libs/zod.mjs                                   0.35 kB │ gzip:   0.21 kB
+.vercel/output/functions/__server.func/_chunks/ssr-renderer.mjs                        0.90 kB │ gzip:   0.48 kB
+.vercel/output/functions/__server.func/_ssr/mark-PqCMsXfR.mjs                          1.05 kB │ gzip:   0.51 kB
+.vercel/output/functions/__server.func/_ssr/store-Cs1XTi-g.mjs                         1.17 kB │ gzip:   0.54 kB
+.vercel/output/functions/__server.func/_libs/defu.mjs                                  1.39 kB │ gzip:   0.57 kB
+.vercel/output/functions/__server.func/_libs/react-is.mjs                              1.63 kB │ gzip:   0.64 kB
+.vercel/output/functions/__server.func/_libs/zustand.mjs                               1.83 kB │ gzip:   0.71 kB
+.vercel/output/functions/__server.func/_ssr/middleware-QUGzZhRk.mjs                    1.96 kB │ gzip:   1.00 kB
+.vercel/output/functions/__server.func/_ssr/isolation.server-DhB7Hjg2.mjs              2.03 kB │ gzip:   1.07 kB
+.vercel/output/functions/__server.func/_libs/prop-types.mjs                            2.21 kB │ gzip:   0.83 kB
+.vercel/output/functions/__server.func/_runtime.mjs                                    2.23 kB │ gzip:   0.95 kB
+.vercel/output/functions/__server.func/_ssr/use-current-user-Dts64vTn.mjs              2.46 kB │ gzip:   1.10 kB
+.vercel/output/functions/__server.func/_ssr/confirm-action-D3Yqjhz4.mjs                2.87 kB │ gzip:   1.01 kB
+.vercel/output/functions/__server.func/_ssr/billing-Cau7HZnF.mjs                       3.01 kB │ gzip:   1.04 kB
+.vercel/output/functions/__server.func/_libs/class-variance-authority+clsx.mjs         3.13 kB │ gzip:   1.23 kB
+.vercel/output/functions/__server.func/_ssr/gates-BOIUr4XE.mjs                         3.54 kB │ gzip:   1.63 kB
+.vercel/output/functions/__server.func/_libs/better-auth__utils.mjs                    3.72 kB │ gzip:   1.30 kB
+.vercel/output/functions/__server.func/_libs/d3-path.mjs                               3.86 kB │ gzip:   1.31 kB
+.vercel/output/functions/__server.func/_libs/srvx.mjs                                  5.06 kB │ gzip:   1.47 kB
+.vercel/output/functions/__server.func/_libs/nanostores.mjs                            6.03 kB │ gzip:   1.97 kB
+.vercel/output/functions/__server.func/_libs/d3-interpolate.mjs                        6.04 kB │ gzip:   2.16 kB
+.vercel/output/functions/__server.func/_ssr/admin-CHffBgtV.mjs                         6.99 kB │ gzip:   1.85 kB
+.vercel/output/functions/__server.func/_ssr/documents-D-EclHAo.mjs                     7.24 kB │ gzip:   2.43 kB
+.vercel/output/functions/__server.func/_tanstack-start-manifest_v-DPe4Iurq.mjs         7.33 kB │ gzip:   1.47 kB
+.vercel/output/functions/__server.func/_ssr/memory-CpSzWjkW.mjs                        7.40 kB │ gzip:   2.10 kB
+.vercel/output/functions/__server.func/_libs/eventemitter3.mjs                         8.29 kB │ gzip:   2.03 kB
+.vercel/output/functions/__server.func/_libs/d3-array.mjs                              8.53 kB │ gzip:   2.52 kB
+.vercel/output/functions/__server.func/_ssr/onboarding-6sYT42ND.mjs                    8.97 kB │ gzip:   2.36 kB
+.vercel/output/functions/__server.func/_libs/d3-format.mjs                             9.35 kB │ gzip:   2.90 kB
+.vercel/output/functions/__server.func/_ssr/email-draft-card-BwALJRIT.mjs              9.40 kB │ gzip:   2.47 kB
+.vercel/output/functions/__server.func/_ssr/day-eYFMW-KO.mjs                           9.59 kB │ gzip:   2.86 kB
+.vercel/output/functions/__server.func/_ssr/login-5n8zD9Sa.mjs                        10.42 kB │ gzip:   3.08 kB
+.vercel/output/functions/__server.func/_ssr/ui-DW5mkh08.mjs                           11.03 kB │ gzip:   2.95 kB
+.vercel/output/functions/__server.func/_ssr/travel-C3yQ72NN.mjs                       11.32 kB │ gzip:   2.85 kB
+.vercel/output/functions/__server.func/_libs/tanstack__history.mjs                    12.24 kB │ gzip:   3.64 kB
+.vercel/output/functions/__server.func/_ssr/money-CuyoHhLR.mjs                        13.79 kB │ gzip:   3.10 kB
+.vercel/output/functions/__server.func/_ssr/goals-IC77y_Yz.mjs                        14.51 kB │ gzip:   3.42 kB
+.vercel/output/functions/__server.func/_libs/better-auth__memory-adapter.mjs          14.55 kB │ gzip:   4.06 kB
+.vercel/output/functions/__server.func/_libs/d3-color.mjs                             14.84 kB │ gzip:   4.75 kB
+.vercel/output/functions/__server.func/_ssr/url-DSXRPpRt.mjs                          15.52 kB │ gzip:   4.92 kB
+.vercel/output/functions/__server.func/_libs/@better-auth/telemetry+[...].mjs         17.47 kB │ gzip:   4.89 kB
+.vercel/output/functions/__server.func/_ssr/settings-CpxtUtxO.mjs                     17.84 kB │ gzip:   3.55 kB
+.vercel/output/functions/__server.func/_ssr/api-DiejBSEQ.mjs                          19.25 kB │ gzip:   5.00 kB
+.vercel/output/functions/__server.func/_libs/seroval.mjs                              19.61 kB │ gzip:   4.88 kB
+.vercel/output/functions/__server.func/_libs/fast-equals.mjs                          19.70 kB │ gzip:   5.23 kB
+.vercel/output/functions/__server.func/_ssr/home-1C5MDiCq.mjs                         22.24 kB │ gzip:   4.50 kB
+.vercel/output/functions/__server.func/_libs/h3+rou3+srvx.mjs                         22.49 kB │ gzip:   6.09 kB
+.vercel/output/functions/__server.func/_ssr/routes-X06KGdrW.mjs                       22.56 kB │ gzip:   5.28 kB
+.vercel/output/functions/__server.func/_libs/decimal.js-light.mjs                     23.28 kB │ gzip:   6.86 kB
+.vercel/output/functions/__server.func/_ssr/assistant-CV894o5Q.mjs                    24.60 kB │ gzip:   6.85 kB
+.vercel/output/functions/__server.func/_ssr/db-BzKKaQMH.mjs                           24.65 kB │ gzip:   6.57 kB
+.vercel/output/functions/__server.func/_authenticated-CCeThmrR.mjs                    25.51 kB │ gzip:   5.83 kB
+.vercel/output/functions/__server.func/_ssr/automations-DIpW6Bj3.mjs                  25.81 kB │ gzip:   5.34 kB
+.vercel/output/functions/__server.func/_ssr/calendar-COdtz-GR.mjs                     28.07 kB │ gzip:   6.62 kB
+.vercel/output/functions/__server.func/_libs/lucide-react.mjs                         28.30 kB │ gzip:   5.85 kB
+.vercel/output/functions/__server.func/_ssr/router-LXI2T9Xc.mjs                       28.49 kB │ gzip:   8.26 kB
+.vercel/output/functions/__server.func/_libs/noble__hashes.mjs                        29.09 kB │ gzip:   8.92 kB
+.vercel/output/functions/__server.func/index.mjs                                      32.03 kB │ gzip:  10.00 kB
+.vercel/output/functions/__server.func/_libs/d3-shape.mjs                             33.33 kB │ gzip:   5.96 kB
+.vercel/output/functions/__server.func/_ssr/tasks-C3jho-IN.mjs                        33.59 kB │ gzip:   7.08 kB
+.vercel/output/functions/__server.func/_ssr/client-CxdMc33_.mjs                       37.13 kB │ gzip:  11.63 kB
+.vercel/output/functions/__server.func/_libs/react-smooth.mjs                         37.72 kB │ gzip:   8.14 kB
+.vercel/output/functions/__server.func/_libs/jose.mjs                                 38.35 kB │ gzip:   8.57 kB
+.vercel/output/functions/__server.func/_libs/noble__ciphers.mjs                       41.22 kB │ gzip:  12.73 kB
+.vercel/output/functions/__server.func/_ssr/ai.server-wFyAEP17.mjs                    46.88 kB │ gzip:  12.70 kB
+.vercel/output/functions/__server.func/_libs/sonner.mjs                               53.60 kB │ gzip:  12.09 kB
+.vercel/output/functions/__server.func/_libs/d3-scale+[...].mjs                       55.21 kB │ gzip:  11.40 kB
+.vercel/output/functions/__server.func/_ssr/api-8f77mF_m.mjs                          55.25 kB │ gzip:   7.83 kB
+.vercel/output/functions/__server.func/_libs/tailwind-merge.mjs                       93.21 kB │ gzip:  16.43 kB
+.vercel/output/functions/__server.func/_ssr/data.server-qF9zpZvS.mjs                 105.60 kB │ gzip:  23.86 kB
+.vercel/output/functions/__server.func/_ssr/ssr.mjs                                  115.05 kB │ gzip:  31.07 kB
+.vercel/output/functions/__server.func/_libs/@radix-ui/react-alert-dialog+[...].mjs  125.07 kB │ gzip:  28.01 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/router-core+[...].mjs         131.84 kB │ gzip:  31.95 kB
+.vercel/output/functions/__server.func/_libs/pg.mjs                                  149.81 kB │ gzip:  34.80 kB
+.vercel/output/functions/__server.func/_libs/lodash.mjs                              157.82 kB │ gzip:  29.27 kB
+.vercel/output/functions/__server.func/_ssr/verify.server-BDHbvSri.mjs               342.97 kB │ gzip:  81.37 kB
+.vercel/output/functions/__server.func/_libs/@better-auth/kysely-adapter+[...].mjs   473.50 kB │ gzip:  79.48 kB
+.vercel/output/functions/__server.func/_libs/recharts+[...].mjs                      474.29 kB │ gzip:  89.65 kB
+.vercel/output/functions/__server.func/_libs/@better-auth/core+[...].mjs             499.89 kB │ gzip: 110.93 kB
+.vercel/output/functions/__server.func/_libs/electric-sql__pglite.mjs                647.04 kB │ gzip: 156.70 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/react-router+[...].mjs        723.73 kB │ gzip: 155.36 kB
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/RouterProvider.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/RouterProvider.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/index.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/index.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/routerContext.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/routerContext.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Matches.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/Matches.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/ClientOnly.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/ClientOnly.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useBlocker.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/useBlocker.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/HeadContent.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/HeadContent.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/utils.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/utils.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Asset.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/Asset.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/sonner/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/sonner/dist/index.mjs:1:1 ]
+   │
+ 1 │ 'use client';
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useMatch.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/useMatch.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useRouter.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/useRouter.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Match.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/Match.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useNavigate.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/useNavigate.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useRouterState.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/useRouterState.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Transitioner.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/Transitioner.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/matchContext.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/matchContext.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useLocation.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/useLocation.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/link.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/link.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js" may not be preserved when bundling.
+   ╭─[ node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@radix-ui/react-alert-dialog/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/@radix-ui/react-alert-dialog/dist/index.mjs:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dialog/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/@radix-ui/react-dialog/dist/index.mjs:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-guards/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/@radix-ui/react-focus-guards/dist/index.mjs:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/@radix-ui/react-portal/dist/index.mjs:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/@radix-ui/react-presence/dist/index.mjs:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@radix-ui/react-primitive/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+[MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" may not be preserved when bundling.
+   ╭─[ node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1 ]
+   │
+ 1 │ "use client";
+   │ ──────┬──────  
+   │       ╰──────── module level directive may not be preserved
+   │ 
+   │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+───╯
+
+✓ built in 2.37s
+i Generated .vercel/output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+[nitro] √ You can deploy this build using npx nitro deploy --prebuilt
+[pglite] copied data and wasm next to the server bundle
+
+> db:migrate
+> node scripts/migrate.mjs
+
+[migrate] DATABASE_URL not set — skipping (the PGLite fallback migrates itself).

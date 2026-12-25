@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "LifeOS",
+      "hasCanvas": false,
+      "bodyTextLen": 1346,
+      "bodyTextHash": "b84277642078a8147a2a1cc7483e5719645e80379dc0f0a6ab10353f527820d0",
+      "bodyTextPrefix": "LifeOS YOUR LIFE. ONE INTELLIGENT SYSTEM. Hold the day, the mone",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "LifeOS",
+      "hasCanvas": false,
+      "bodyTextLen": 1346,
+      "bodyTextHash": "b84277642078a8147a2a1cc7483e5719645e80379dc0f0a6ab10353f527820d0",
+      "bodyTextPrefix": "LifeOS YOUR LIFE. ONE INTELLIGENT SYSTEM. Hold the day, the mone",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

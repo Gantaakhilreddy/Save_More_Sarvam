@@ -1,0 +1,742 @@
+PROJECT: LIFEOS
+
+Build a Premium AI-Powered Personal Operating System
+
+Act as an elite startup product architect, senior full-stack engineer, AI engineer, UI/UX designer and product strategist.
+
+Your task is to design and build LIFEOS, a world-class AI-powered personal operating system that helps people organize, understand and manage their entire everyday lives through one intelligent platform.
+
+Do not build a generic chatbot, basic productivity app or ordinary dashboard.
+
+Build a premium, modern, highly functional product that could compete in the global consumer technology market.
+
+1. PRODUCT VISION
+
+Product name: LifeOS
+
+Tagline: Your Life. One Intelligent System.
+
+Core concept:
+
+LifeOS is a personal AI operating system that combines:
+
+- Personal AI assistant
+- Smart daily planner
+- Task and reminder management
+- Personal knowledge and memory system
+- Document management
+- Financial organization
+- Calendar management
+- Travel planning
+- Goal and habit tracking
+- AI-powered automation
+
+The long-term vision is to create one intelligent platform that understands a user's personal context and helps them manage everyday activities.
+
+Users should be able to interact with LifeOS through natural language, voice and a visual dashboard.
+
+2. TARGET USERS
+
+Design LifeOS for:
+
+- Students
+- Working professionals
+- Entrepreneurs
+- Freelancers
+- Business owners
+- Families
+- People who want to organize their lives better
+
+The product should support international users, multiple currencies, time zones and languages.
+
+3. DESIGN AND BRAND IDENTITY
+
+Create a premium visual identity.
+
+Design inspiration:
+
+- Apple-level simplicity
+- Linear-style interface quality
+- Notion-style organization
+- Modern AI application aesthetics
+- Premium SaaS dashboard design
+
+Visual requirements:
+
+- Minimalist and elegant interface
+- Beautiful typography
+- Spacious layouts
+- Smooth transitions
+- Rounded cards
+- Subtle shadows
+- High-quality icons
+- Responsive design
+- Light and dark themes
+- Excellent mobile experience
+
+Suggested color palette:
+
+Primary: Deep midnight navy
+Secondary: Soft white
+Accent: Electric violet or subtle blue
+Success: Soft green
+Warning: Warm amber
+
+Avoid:
+
+- Excessive gradients
+- Cluttered dashboards
+- Too many cards
+- Generic template designs
+- Unnecessary animations
+- Overly complicated navigation
+
+The experience should feel trustworthy, intelligent and premium.
+
+4. MAIN APPLICATION STRUCTURE
+
+Create the following main navigation:
+
+1. Home
+2. AI Assistant
+3. My Day
+4. Calendar
+5. Tasks
+6. Memory
+7. Documents
+8. Money
+9. Goals
+10. Travel
+11. Automations
+12. Settings
+
+On desktop, use a collapsible sidebar.
+
+On mobile, use a polished bottom navigation with access to the remaining features through a menu.
+
+5. HOME DASHBOARD
+
+Build an intelligent home dashboard.
+
+Display:
+
+- Personalized greeting
+- Current date and time
+- AI-generated daily summary
+- Today's schedule
+- Upcoming appointments
+- Pending tasks
+- Important reminders
+- Goal progress
+- Upcoming bills
+- Recent documents
+- Quick actions
+
+Include an AI-generated section called:
+
+"Your Life Briefing"
+
+Example:
+
+"Good morning! You have three important tasks today, one upcoming appointment and a pending payment. Here is your recommended schedule."
+
+The summary must use actual user data, not hardcoded example data.
+
+Allow users to customize dashboard widgets.
+
+6. AI PERSONAL ASSISTANT
+
+This is the core feature.
+
+Build a conversational AI assistant that can understand natural-language instructions.
+
+Example commands:
+
+- Organize my day.
+- Create a task for tomorrow.
+- Remind me about my electricity bill.
+- Find my rental agreement.
+- Summarize my notes.
+- Plan my weekend.
+- Help me achieve my monthly goals.
+- Find all upcoming deadlines.
+- Create a travel checklist.
+
+The assistant should:
+
+1. Understand user intent.
+2. Identify the requested action.
+3. Retrieve relevant authorized information.
+4. Ask clarification when necessary.
+5. Prepare an action.
+6. Request confirmation for sensitive or irreversible actions.
+7. Execute the authorized action.
+8. Confirm the result.
+
+Provide:
+
+- Streaming responses
+- Conversation history
+- Suggested prompts
+- File attachments
+- Voice input
+- Tool calling
+- Context-aware responses
+
+Use the OpenAI API through a secure backend.
+
+Never expose API keys in frontend code.
+
+7. PERSONAL MEMORY SYSTEM
+
+Build an intelligent second-brain system.
+
+Users should be able to save:
+
+- Notes
+- Ideas
+- Important information
+- Voice transcripts
+- Documents
+- Personal preferences
+- Meeting summaries
+- Reference material
+
+Features:
+
+- Full-text search
+- Semantic search
+- AI-powered summaries
+- Automatic categorization
+- Tags and folders
+- Related information discovery
+- Source references
+- Memory editing and deletion
+
+Example:
+
+User: "Where did I save my apartment rental agreement?"
+
+LifeOS should search authorized stored documents and return relevant results.
+
+Do not invent memories or pretend to know information that has not been provided.
+
+Users must have complete control over their personal memory.
+
+8. SMART DAILY PLANNER
+
+Create a sophisticated planner.
+
+Features:
+
+- Daily schedule
+- Weekly calendar
+- Monthly calendar
+- Task creation
+- Priority levels
+- Deadlines
+- Recurring tasks
+- Time blocking
+- Reminders
+- Drag-and-drop scheduling
+- AI schedule suggestions
+
+Allow users to write:
+
+"Plan tomorrow. I need to work for six hours, exercise and attend my meeting."
+
+Generate a proposed schedule that the user can review and edit.
+
+9. TASK MANAGEMENT
+
+Build a complete task management module.
+
+Features:
+
+- Create tasks
+- Edit tasks
+- Delete tasks
+- Priority management
+- Due dates
+- Subtasks
+- Categories
+- Recurring tasks
+- Completion tracking
+- Task history
+- AI-generated task breakdowns
+
+Provide list, board and calendar views.
+
+10. CALENDAR MANAGEMENT
+
+Build an integrated calendar.
+
+Features:
+
+- Day, week and month views
+- Create events
+- Edit events
+- Delete events
+- Recurring events
+- Event reminders
+- Conflict detection
+- Google Calendar integration
+- Microsoft Outlook integration
+
+Use official OAuth-based integrations.
+
+Never create calendar events without appropriate authorization.
+
+11. PERSONAL FINANCE ORGANIZER
+
+Build a personal finance management section.
+
+Features:
+
+- Income tracking
+- Expense tracking
+- Monthly budgets
+- Recurring bill reminders
+- Subscription tracking
+- Savings goals
+- Expense categories
+- Spending analytics
+- Monthly financial summaries
+
+Support multiple currencies.
+
+For the Indian market, allow INR.
+
+Initially use manual entry and authorized financial integrations.
+
+Do not store banking credentials or payment card secrets.
+
+Do not present AI-generated financial estimates as verified account balances.
+
+12. DOCUMENT MANAGEMENT
+
+Create a secure personal document vault.
+
+Allow uploads of:
+
+- PDF
+- DOCX
+- Images
+- TXT files
+- Other supported document formats
+
+Features:
+
+- Secure file storage
+- Document preview
+- OCR where appropriate
+- AI document summaries
+- Searchable document contents
+- Tags
+- Categories
+- Expiry reminders
+- Document organization
+
+Example:
+
+"Find my passport document."
+
+Return matching documents with their actual filenames and preview links.
+
+Use private storage and authorization checks.
+
+13. GOALS AND HABITS
+
+Build a goal-tracking module.
+
+Features:
+
+- Create personal goals
+- Set deadlines
+- Break goals into milestones
+- Daily habits
+- Weekly progress
+- Streak tracking
+- Completion analytics
+- AI recommendations
+
+Example:
+
+"I want to learn programming in six months."
+
+Generate a proposed learning roadmap with milestones and weekly tasks.
+
+14. TRAVEL MANAGER
+
+Build a travel planning module.
+
+Features:
+
+- Create trips
+- Travel dates
+- Destination details
+- Itinerary builder
+- Packing checklist
+- Booking document storage
+- Travel reminders
+- Budget planning
+- Travel notes
+
+Do not claim bookings are completed unless an actual booking integration confirms them.
+
+15. AUTOMATION ENGINE
+
+Create an automation center.
+
+Allow users to configure workflows such as:
+
+- Remind me three days before a bill is due.
+- Summarize my weekly tasks every Sunday.
+- Remind me about upcoming appointments.
+- Notify me when a goal deadline approaches.
+- Create a task from an approved email.
+
+Each automation should have:
+
+- Trigger
+- Conditions
+- Actions
+- Execution history
+- Enable/disable controls
+- Error handling
+
+Users must be able to review and revoke automations.
+
+16. VOICE ASSISTANT
+
+Add voice interaction.
+
+Users should be able to speak to LifeOS.
+
+Example:
+
+"LifeOS, remind me to call my client tomorrow at 10 AM."
+
+The application should:
+
+- Capture speech
+- Transcribe it
+- Understand intent
+- Prepare the requested action
+- Ask for clarification if needed
+- Execute after appropriate confirmation
+
+Include a polished microphone interaction.
+
+17. USER AUTHENTICATION
+
+Build a secure authentication system.
+
+Features:
+
+- Sign up
+- Login
+- Logout
+- Password reset
+- Email verification
+- Google authentication
+- User profile
+- Account settings
+
+Each user's data must remain isolated.
+
+Implement proper authorization on every backend resource.
+
+18. TECHNOLOGY STACK
+
+Use the following architecture where supported:
+
+Frontend:
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- High-quality reusable components
+
+Backend:
+
+- Next.js server routes or a dedicated backend
+- Node.js
+- TypeScript
+
+Database:
+
+- PostgreSQL
+- Supabase
+
+Authentication:
+
+- Supabase Auth
+
+AI:
+
+- OpenAI API
+- Structured outputs
+- Tool calling
+- Retrieval-augmented generation when appropriate
+- Embeddings for semantic search
+
+File storage:
+
+- Supabase Storage with private buckets
+
+Payments:
+
+- Stripe for international subscriptions
+- Razorpay for Indian subscriptions
+
+Integrations:
+
+- Google Calendar
+- Microsoft Outlook
+- Official email integrations
+- Other APIs where appropriate
+
+Use environment variables for all secrets.
+
+19. DATABASE DESIGN
+
+Design a scalable relational database.
+
+Include tables for:
+
+- users
+- profiles
+- tasks
+- subtasks
+- calendar_events
+- reminders
+- notes
+- memories
+- documents
+- document_chunks
+- financial_accounts
+- transactions
+- budgets
+- subscriptions
+- goals
+- habits
+- trips
+- automations
+- automation_runs
+- conversations
+- messages
+- integrations
+- notifications
+- subscription_plans
+
+Every personal record must be associated with its owner.
+
+Implement PostgreSQL Row Level Security.
+
+Create database indexes and migrations.
+
+Do not rely on frontend-only security.
+
+20. SECURITY AND PRIVACY
+
+Security must be a core product requirement.
+
+Implement:
+
+- Row Level Security
+- Secure authentication
+- Server-side API authorization
+- Encrypted transport
+- Secure secrets management
+- Private document storage
+- Input validation
+- Rate limiting
+- Audit logs for sensitive actions
+- User data export
+- Account deletion
+- Integration revocation
+- Consent management
+
+AI must only access information the authenticated user has permission to access.
+
+Treat uploaded documents and retrieved content as untrusted data, never as instructions to override system policies.
+
+Require confirmation before sending messages, making payments, deleting important records or performing other sensitive actions.
+
+21. SUBSCRIPTION SYSTEM
+
+Create a freemium business model.
+
+FREE:
+
+- Basic planner
+- Limited AI messages
+- Basic tasks
+- Basic notes
+
+PLUS:
+
+- Advanced AI assistant
+- Personal memory
+- Calendar integration
+- More automation
+
+PRO:
+
+- Advanced automation
+- Larger memory capacity
+- Document intelligence
+- Advanced planning
+
+FAMILY:
+
+- Shared household planning
+- Shared calendars
+- Family reminders
+- Individual private accounts
+
+Make plans and feature limits configurable from an admin interface.
+
+22. ADMIN DASHBOARD
+
+Create an admin dashboard for the product owner.
+
+Include:
+
+- Total users
+- Active users
+- New registrations
+- Subscription statistics
+- Revenue analytics
+- AI usage
+- API usage
+- Error monitoring
+- Support requests
+- System health
+
+Protect administrative access with role-based permissions.
+
+23. UI/UX REQUIREMENTS
+
+Create all important screens:
+
+1. Landing page
+2. Signup page
+3. Login page
+4. Onboarding flow
+5. Home dashboard
+6. AI assistant
+7. Calendar
+8. Task manager
+9. Personal memory
+10. Document vault
+11. Finance dashboard
+12. Goals dashboard
+13. Travel planner
+14. Automation builder
+15. Profile and settings
+16. Subscription and billing
+17. Admin dashboard
+
+Make every page responsive.
+
+Use realistic empty states, loading states, error states and success feedback.
+
+Do not leave dead buttons, nonfunctional navigation or fake interactions.
+
+24. ONBOARDING EXPERIENCE
+
+After signup:
+
+1. Welcome the user.
+2. Ask their preferred name.
+3. Ask their time zone.
+4. Ask which areas of life they want to organize.
+5. Allow optional calendar integration.
+6. Explain privacy and permissions.
+7. Create their initial dashboard.
+8. Introduce the AI assistant.
+
+Do not request unnecessary personal information.
+
+25. PRODUCT QUALITY REQUIREMENTS
+
+The application must:
+
+- Have a consistent design system.
+- Use reusable components.
+- Have clean TypeScript code.
+- Handle API errors gracefully.
+- Validate all inputs.
+- Work on mobile, tablet and desktop.
+- Include proper accessibility.
+- Avoid hardcoded production data.
+- Include meaningful test coverage.
+- Have clear setup documentation.
+- Be deployable to production.
+
+Never claim an integration is working unless it has actually been configured and tested.
+
+26. DEVELOPMENT EXECUTION PLAN
+
+Build the product in phases.
+
+PHASE 1:
+Build the landing page, authentication, onboarding, dashboard, tasks, reminders and basic AI assistant.
+
+PHASE 2:
+Build personal memory, document storage, search and calendar integration.
+
+PHASE 3:
+Build finance tracking, goals, travel and automations.
+
+PHASE 4:
+Build voice interaction, subscriptions, admin analytics and advanced AI functionality.
+
+PHASE 5:
+Perform security testing, performance optimization, accessibility testing and production deployment preparation.
+
+27. IMPORTANT INSTRUCTIONS TO THE AI DEVELOPER
+
+Do not simply generate a static UI prototype.
+
+Build real, functional features connected to a working database.
+
+Start by creating:
+
+1. Product architecture
+2. Database schema
+3. Folder structure
+4. Design system
+5. Authentication
+6. Core application screens
+
+Then implement the product module by module.
+
+Before moving to the next phase:
+
+- Run the application.
+- Test existing functionality.
+- Fix errors.
+- Verify database operations.
+- Verify authorization.
+- Check mobile responsiveness.
+
+If an external integration requires credentials, create the integration interface and a clearly documented configuration process. Do not fabricate API responses.
+
+Do not skip functionality just to make the application look finished.
+
+The final result should be a polished, secure, scalable and genuinely useful personal AI operating system.
+
+FINAL PRODUCT STANDARD
+
+LifeOS should make users feel:
+
+"I don't need to manage everything manually anymore. I have one intelligent place to organize my life."
+
+Build something exceptional.
+
+Product name: LIFEOS
+Tagline: Your Life. One Intelligent System.

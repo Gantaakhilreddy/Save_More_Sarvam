@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="LifeOS">
+  <rect width="32" height="32" rx="7" fill="#14181F"/>
+  <circle cx="16" cy="16" r="10" fill="#1D4ED8"/>
+  <circle cx="16" cy="16" r="6.15" fill="#14181F"/>
+  <circle cx="23.1" cy="10.6" r="2.7" fill="#1C7C4E"/>
+  <circle cx="16" cy="16" r="2.45" fill="#F3EFE6"/>
+</svg>

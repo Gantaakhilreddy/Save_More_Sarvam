@@ -1,0 +1,17 @@
+name: Verify
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node --experimental-strip-types --test src/lib/lifeos/logic.test.ts src/lib/lifeos/read-batches.test.ts
+      - run: npm run build

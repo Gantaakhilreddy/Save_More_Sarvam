@@ -1,0 +1,17 @@
+**
+!package.json
+!package-lock.json
+!src/
+!src/**
+!server/
+!server/**
+!scripts/
+!scripts/**
+!migrations/
+!migrations/**
+!public/
+!public/**
+!.grok/
+!.grok/app-env.json
+!vite.config.ts
+!tsconfig.json
