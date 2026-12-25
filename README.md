@@ -1,4 +1,4 @@
-# LifeOS
+# LifeOS - Save More Money..
 
 Your life. One intelligent system — powered exclusively by **Sarvam AI**.
 
