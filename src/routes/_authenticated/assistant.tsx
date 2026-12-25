@@ -2,10 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FileText, Mail, Mic, Paperclip, Plus, Send, ShieldCheck, Square, Trash2, Volume2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { BillProposalCard } from "@/components/life/bill-proposal-card";
 import { EmailDraftCard } from "@/components/life/email-draft-card";
+import { useI18n } from "@/components/life/i18n-provider";
+import { LanguageSelector } from "@/components/life/language-selector";
 import { Badge, Button, PageHead, ThinkingDots } from "@/components/life/ui";
 import { getBearerToken } from "@/lib/auth/client";
 import { applyProposal, confirmDelete, deleteConversation, listMessages, undoCreated } from "@/lib/lifeos/api";
+import { detectLanguage, toSarvamLanguageCode } from "@/lib/lifeos/i18n";
 import { formatWhen } from "@/lib/lifeos/logic";
 import { useLife } from "@/lib/lifeos/store";
 import type { ChatMessage, MessageMeta } from "@/lib/lifeos/types";
@@ -42,6 +46,10 @@ type AttachedFile = {
 function Assistant() {
   const ws = useLife((s) => s.ws);
   const refresh = useLife((s) => s.refresh);
+  const { lang, bcp47, t } = useI18n();
+  const [replyLang, setReplyLang] = useState<string>("auto");
+  const [playingId, setPlayingId] = useState<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
@@ -87,10 +95,10 @@ function Assistant() {
   const tokenPct = Math.min(100, Math.round((ws.aiTokensUsed / Math.max(1, tokenLimit)) * 100));
 
   const suggestions = [
-    ws.tasks.some((t) => t.status !== "done") ? "Check my calendar and tasks — what should I do first?" : "Help me plan tomorrow from my open tasks.",
-    ws.contacts.length ? `Write an email to ${ws.contacts[0].name} about Friday` : "Write an email to my manager asking to reschedule tomorrow's meeting",
-    "Summarize my upcoming bills and spending this month",
-    "What calendar events do I have in the next 7 days?",
+    t("assistant.suggestion1"),
+    t("assistant.suggestion2"),
+    t("assistant.suggestion3"),
+    t("assistant.suggestion4"),
   ];
 
   async function send(value: string) {
@@ -116,6 +124,7 @@ function Assistant() {
         body: JSON.stringify({
           text: clean,
           conversationId,
+          responseLanguage: replyLang,
           attachment: sentAttachment
             ? { name: sentAttachment.name, mimeType: sentAttachment.mimeType, data: sentAttachment.data }
             : null,
@@ -165,7 +174,7 @@ function Assistant() {
           setStatusLabel("");
           setStreamText((prev) => prev + ev.text);
         } else if (ev.type === "meta" && ev.meta) {
-          setStreamMeta(ev.meta);
+          setStreamMeta((prev) => ({ ...prev, ...ev.meta }));
         } else if (ev.type === "error" && ev.error) {
           toast.error(ev.error);
         } else if (ev.type === "done" && ev.conversationId && ev.messages) {
@@ -213,7 +222,7 @@ function Assistant() {
       return;
     }
     const rec = new Ctor();
-    rec.lang = navigator.language || "en-US";
+    rec.lang = replyLang !== "auto" ? toSarvamLanguageCode(replyLang) : bcp47 || navigator.language || "en-IN";
     rec.interimResults = true;
     recRef.current = rec;
     setListening(true);
@@ -229,13 +238,49 @@ function Assistant() {
     rec.start();
   }
 
-  function speak(content: string) {
-    if (!("speechSynthesis" in window)) {
-      toast.error("This browser can't speak.");
+  async function speak(content: string, msgId?: number) {
+    if (playingId && msgId && playingId === msgId) {
+      audioRef.current?.pause();
+      setPlayingId(null);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       return;
     }
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(content));
+    const targetCode = toSarvamLanguageCode(replyLang !== "auto" ? replyLang : detectLanguage(content, lang));
+    if (msgId) setPlayingId(msgId);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const token = getBearerToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch("/api/ai/speak", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ text: plainReply(content).slice(0, 1200), languageCode: targetCode }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { ok?: boolean; audioBase64?: string };
+        if (json.ok && json.audioBase64) {
+          audioRef.current?.pause();
+          const audio = new Audio(`data:audio/wav;base64,${json.audioBase64}`);
+          audioRef.current = audio;
+          audio.onended = () => setPlayingId(null);
+          audio.onerror = () => setPlayingId(null);
+          await audio.play();
+          return;
+        }
+      }
+    } catch {
+      // Fallback to browser SpeechSynthesis below
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(plainReply(content));
+      utt.lang = targetCode;
+      utt.onend = () => setPlayingId(null);
+      window.speechSynthesis.speak(utt);
+    } else {
+      setPlayingId(null);
+      toast.error(t("assistant.voiceUnavailable"));
+    }
   }
 
   async function attach(file: File) {
@@ -275,7 +320,7 @@ function Assistant() {
       <aside className="space-y-3">
         <Button intent="primary" className="w-full" onClick={() => { setConversationId(null); setMessages([]); }}>
           <Plus className="size-4" />
-          New chat
+          {t("assistant.newChat")}
         </Button>
 
         <div className="rounded-2xl bg-card p-3 shadow-card">
@@ -328,12 +373,19 @@ function Assistant() {
 
       <section className="flex min-h-[72vh] flex-col">
         <PageHead
-          title="Assistant"
-          lede="Strictly personal AI — answers only from your LifeOS calendar, tasks, contacts, money, memory, documents, and uploaded images/PDFs."
+          title={t("assistant.title")}
+          lede={t("assistant.lede")}
           action={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <LanguageSelector
+                variant="compact"
+                includeAuto
+                autoValue={replyLang}
+                onAutoChange={(v) => setReplyLang(v)}
+                ariaLabel={t("assistant.replyLanguage")}
+              />
               <Badge tone="good"><ShieldCheck className="size-3" /> Personal-only</Badge>
-              <Badge tone="accent" className="num">{ws.aiUsed} / {ws.plan.aiDaily} msgs</Badge>
+              <Badge tone="accent" className="num">{ws.aiUsed} / {ws.plan.aiDaily}</Badge>
             </div>
           }
         />
@@ -380,6 +432,8 @@ function Assistant() {
                 />
               ) : null}
 
+              {m.meta.billProposal ? <BillProposalCard proposal={m.meta.billProposal} /> : null}
+
               {m.meta.proposal?.blocks.length ? (
                 <div className="mt-3 space-y-2 rounded-2xl border border-line bg-paper/70 p-3 text-sm">
                   {m.meta.proposal.blocks.map((b) => (
@@ -406,11 +460,11 @@ function Assistant() {
 
               <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs">
                 <span className="opacity-65">
-                  {formatWhen(m.createdAt, ws.profile.timezone, ws.profile.locale, { hour: "numeric", minute: "2-digit" })}
+                  {formatWhen(m.createdAt, ws.profile.timezone, lang, { hour: "numeric", minute: "2-digit" })}
                 </span>
                 {m.role === "assistant" ? (
-                  <button type="button" className="inline-flex items-center gap-1 text-muted transition-colors hover:text-ink" onClick={() => speak(m.content)}>
-                    <Volume2 className="size-3.5" /> Read aloud
+                  <button type="button" className="inline-flex items-center gap-1 text-muted transition-colors hover:text-ink" onClick={() => void speak(m.content, m.id)}>
+                    <Volume2 className="size-3.5" /> {playingId === m.id ? t("assistant.stopAudio") : t("assistant.readAloud")}
                   </button>
                 ) : null}
                 {m.meta.created?.length ? (
@@ -458,6 +512,7 @@ function Assistant() {
                 </p>
               ) : null}
               {streamMeta.emailDraft ? <EmailDraftCard draft={streamMeta.emailDraft} compact /> : null}
+              {streamMeta.billProposal ? <BillProposalCard proposal={streamMeta.billProposal} /> : null}
               {statusLabel ? (
                 <div className={cn("inline-flex items-center gap-2.5 text-xs font-medium text-muted", streamText && "mt-2.5")}>
                   <ThinkingDots />
@@ -518,7 +573,7 @@ function Assistant() {
               }
             }}
             rows={2}
-            placeholder={listening ? "Listening… speak now" : "Ask about your calendar/tasks, attach a receipt/PDF, or say 'Email my manager…'"}
+            placeholder={listening ? t("assistant.voiceInput") : t("assistant.placeholder")}
             className="w-full resize-none bg-transparent px-3 pt-2 text-sm outline-none placeholder:text-muted/70"
           />
           <div className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-1">
@@ -550,7 +605,7 @@ function Assistant() {
             </div>
             <Button type="submit" size="sm" intent="primary" disabled={busy || (!text.trim() && !attachment)}>
               <Send className="size-3.5" />
-              Send
+              {t("common.send")}
             </Button>
           </div>
         </form>

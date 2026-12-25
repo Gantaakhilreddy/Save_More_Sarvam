@@ -3,6 +3,7 @@ import { ArrowRight, Check, FolderKanban, Plus } from "lucide-react";
 import { useState } from "react";
 import { ConfirmButton } from "@/components/life/confirm-action";
 import { Badge, Button, Card, Empty, Field, Modal, PageHead, Priority, Select, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import { createProject, deleteProject, updateProject } from "@/lib/lifeos/api";
 import { commit, useLife } from "@/lib/lifeos/store";
 import type { Project } from "@/lib/lifeos/types";
@@ -14,6 +15,7 @@ const EMPTY = { name: "", description: "", priority: "med", deadline: "", status
 
 function ProjectsPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
   const [form, setForm] = useState(EMPTY);
@@ -51,9 +53,9 @@ function ProjectsPage() {
   return (
     <div>
       <PageHead
-        title="Projects"
-        lede="Group tasks, documents, events, and notes under one clear outcome with health and progress tracking."
-        action={<Button intent="primary" onClick={openNew}><Plus className="size-4" />New project</Button>}
+        title={t("projects.title")}
+        lede={t("projects.lede")}
+        action={<Button intent="primary" onClick={openNew}><Plus className="size-4" />{t("projects.newProject")}</Button>}
       />
 
       <div className="mb-5 inline-flex rounded-full bg-card p-1 shadow-card">

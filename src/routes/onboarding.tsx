@@ -1,11 +1,13 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Mark } from "@/components/life/mark";
+import { useI18n } from "@/components/life/i18n-provider";
+import { LanguageSelector } from "@/components/life/language-selector";
 import { Button } from "@/components/life/ui";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { saveOnboarding } from "@/lib/lifeos/api";
-import { CURRENCIES, FOCUS_AREAS, LOCALES } from "@/lib/lifeos/logic";
+import { CURRENCIES, FOCUS_AREAS } from "@/lib/lifeos/logic";
 import { useLife } from "@/lib/lifeos/store";
 import { cn } from "@/lib/utils";
 
@@ -13,14 +15,15 @@ export const Route = createFileRoute("/onboarding")({ component: Onboarding });
 
 function Onboarding() {
   const { user, isPending } = useCurrentUserState();
+  const { lang, setLang, t } = useI18n();
   const ws = useLife((s) => s.ws);
   const pending = useLife((s) => s.pending);
   const refresh = useLife((s) => s.refresh);
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
-  const [timezone, setTimezone] = useState("UTC");
-  const [currency, setCurrency] = useState("USD");
-  const [locale, setLocale] = useState("en");
+  const [timezone, setTimezone] = useState("Asia/Kolkata");
+  const [currency, setCurrency] = useState("INR");
+  const [locale, setLocale] = useState<string>(lang || "en");
   const [focus, setFocus] = useState<string[]>([]);
   const [sample, setSample] = useState(false);
   const [error, setError] = useState("");
@@ -37,7 +40,7 @@ function Onboarding() {
   }, [user?.displayName]);
 
   if (isPending || (user && !ws && pending)) {
-    return <main className="grid min-h-screen place-items-center bg-paper text-muted">Preparing your space…</main>;
+    return <main className="grid min-h-screen place-items-center bg-paper text-muted">{t("auth.preparing")}</main>;
   }
   if (!user) return <RedirectToSignIn />;
   if (ws?.profile.onboarded) return <Navigate to="/home" />;
@@ -69,31 +72,37 @@ function Onboarding() {
         </div>
         {step === 0 ? (
           <section className="space-y-4">
-            <h1 className="font-display text-4xl">What should LifeOS call you?</h1>
-            <p className="text-sm text-muted">Only a name, a timezone, and a currency. Nothing else is required.</p>
-            <label className="block text-sm text-muted">Preferred name
+            <h1 className="font-display text-4xl">{t("onboarding.nameTitle")}</h1>
+            <p className="text-sm text-muted">{t("onboarding.nameLede")}</p>
+            <div className="space-y-1.5">
+              <span className="block text-sm text-muted">{t("onboarding.language")}</span>
+              <LanguageSelector
+                variant="pills"
+                value={lang}
+                onChange={(code) => {
+                  setLocale(code);
+                  setLang(code, { persist: false });
+                }}
+              />
+            </div>
+            <label className="block text-sm text-muted">{t("onboarding.preferredName")}
               <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-card px-3 text-ink" />
             </label>
-            <label className="block text-sm text-muted">Timezone
+            <label className="block text-sm text-muted">{t("onboarding.timezone")}
               <input value={timezone} onChange={(e) => setTimezone(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-card px-3 text-ink" />
             </label>
-            <label className="block text-sm text-muted">Currency
+            <label className="block text-sm text-muted">{t("onboarding.currency")}
               <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-card px-3">
                 {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
               </select>
             </label>
-            <label className="block text-sm text-muted">Language for the assistant
-              <select value={locale} onChange={(e) => setLocale(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-card px-3">
-                {LOCALES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-              </select>
-            </label>
-            <Button intent="primary" disabled={!name.trim()} onClick={() => setStep(1)}>Continue</Button>
+            <Button intent="primary" disabled={!name.trim()} onClick={() => setStep(1)}>{t("common.continue")}</Button>
           </section>
         ) : null}
         {step === 1 ? (
           <section>
-            <h1 className="font-display text-4xl">What do you want to keep in order?</h1>
-            <p className="mt-2 text-sm text-muted">Pick any. You can ignore the rest.</p>
+            <h1 className="font-display text-4xl">{t("onboarding.focusTitle")}</h1>
+            <p className="mt-2 text-sm text-muted">{t("onboarding.focusLede")}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {FOCUS_AREAS.map((area) => {
                 const on = focus.includes(area);
@@ -105,25 +114,23 @@ function Onboarding() {
               })}
             </div>
             <div className="mt-8 flex gap-2">
-              <Button intent="quiet" onClick={() => setStep(0)}>Back</Button>
-              <Button intent="primary" onClick={() => setStep(2)}>Continue</Button>
+              <Button intent="quiet" onClick={() => setStep(0)}>{t("common.back")}</Button>
+              <Button intent="primary" onClick={() => setStep(2)}>{t("common.continue")}</Button>
             </div>
           </section>
         ) : null}
         {step === 2 ? (
           <section className="space-y-4">
-            <h1 className="font-display text-4xl">Your records stay yours.</h1>
-            <p className="text-sm text-muted">
-              LifeOS only reads what you save in this account. It will not pretend to know a document, a balance, or a booking it does not have. Calendar apps and card payments are not connected.
-            </p>
+            <h1 className="font-display text-4xl">{t("onboarding.privacyTitle")}</h1>
+            <p className="text-sm text-muted">{t("onboarding.privacyBody")}</p>
             <label className="flex items-start gap-3 text-sm">
               <input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} className="mt-1 size-4" />
-              <span>Load a sample week I can delete. It is labeled Sample and is not real personal history.</span>
+              <span>{t("onboarding.loadSample")}</span>
             </label>
             {error ? <p className="text-sm text-danger">{error}</p> : null}
             <div className="flex gap-2">
-              <Button intent="quiet" onClick={() => setStep(1)}>Back</Button>
-              <Button intent="primary" disabled={busy} onClick={() => void finish()}>{busy ? "Creating…" : "Enter LifeOS"}</Button>
+              <Button intent="quiet" onClick={() => setStep(1)}>{t("common.back")}</Button>
+              <Button intent="primary" disabled={busy} onClick={() => void finish()}>{busy ? t("onboarding.creating") : t("onboarding.enter")}</Button>
             </div>
           </section>
         ) : null}

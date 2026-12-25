@@ -3,16 +3,19 @@ import { Calendar, Mail, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card, Field, PageHead, Select, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
+import { LanguageSelector } from "@/components/life/language-selector";
 import { signOut } from "@/lib/auth/client";
 import { UserButton } from "@/lib/auth/gates";
 import { clearSample, createHousehold, createSupport, deleteAccount, exportData, joinHousehold, leaveHousehold, seedSample, updateProfile } from "@/lib/lifeos/api";
-import { CURRENCIES, LOCALES } from "@/lib/lifeos/logic";
+import { CURRENCIES } from "@/lib/lifeos/logic";
 import { commit, useLife } from "@/lib/lifeos/store";
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
 
 function SettingsPage() {
   const ws = useLife((s) => s.ws);
+  const { lang, setLang, t } = useI18n();
   const [home, setHome] = useState("Home");
   const [code, setCode] = useState("");
   const [subject, setSubject] = useState("");
@@ -33,10 +36,10 @@ function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHead title="Settings" lede="Manage your profile, integrations, household sharing, and exported data." />
+      <PageHead title={t("settings.title")} lede={t("settings.lede")} />
 
       <Card>
-        <h2 className="mb-4 font-display text-2xl">Profile</h2>
+        <h2 className="mb-4 font-display text-2xl">{t("settings.profile")}</h2>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
@@ -44,33 +47,35 @@ function SettingsPage() {
             data: {
               name: String(data.get("name") || ""),
               timezone: String(data.get("timezone") || "UTC"),
-              currency: String(data.get("currency") || "USD"),
-              locale: String(data.get("locale") || "en"),
+              currency: String(data.get("currency") || "INR"),
+              locale: lang,
               theme: String(data.get("theme") || "system"),
             },
-          }), "Profile saved");
+          }), t("settings.profileSaved"));
         }}>
-          <Field label="Name"><TextInput name="name" defaultValue={p.preferredName} /></Field>
-          <Field label="Timezone"><TextInput name="timezone" defaultValue={p.timezone} /></Field>
-          <Field label="Currency">
+          <Field label={t("settings.name")}><TextInput name="name" defaultValue={p.preferredName} /></Field>
+          <Field label={t("settings.timezone")}><TextInput name="timezone" defaultValue={p.timezone} /></Field>
+          <Field label={t("settings.currency")}>
             <Select name="currency" defaultValue={p.currency}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</Select>
           </Field>
-          <Field label="Assistant language">
-            <Select name="locale" defaultValue={p.locale}>{LOCALES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}</Select>
-          </Field>
-          <Field label="Theme">
+          <Field label={t("settings.theme")}>
             <Select name="theme" defaultValue={p.theme} onChange={(e) => setTheme(e.target.value)}>
-              <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+              <option value="system">{t("settings.theme.system")}</option><option value="light">{t("settings.theme.light")}</option><option value="dark">{t("settings.theme.dark")}</option>
             </Select>
           </Field>
+          <div className="sm:col-span-2 space-y-2 rounded-xl border border-line bg-paper/50 p-3.5">
+            <p className="text-sm font-medium text-ink">{t("settings.languageLabel")}</p>
+            <LanguageSelector variant="pills" value={lang} onChange={(code) => setLang(code)} />
+            <p className="text-xs text-muted">{t("settings.languageHint")}</p>
+          </div>
           <div className="flex items-end">
-            <Button type="submit" intent="primary" className="w-full sm:w-auto">Save profile</Button>
+            <Button type="submit" intent="primary" className="w-full sm:w-auto">{t("settings.saveProfile")}</Button>
           </div>
         </form>
       </Card>
 
       <Card>
-        <h2 className="mb-4 font-display text-2xl">Connections & Integrations</h2>
+        <h2 className="mb-4 font-display text-2xl">{t("settings.integrations")}</h2>
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-paper/60 p-3.5">
             <div className="flex items-center gap-3">

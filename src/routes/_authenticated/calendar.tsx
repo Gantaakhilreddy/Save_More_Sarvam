@@ -4,6 +4,7 @@ import { CalendarPlus, ChevronLeft, ChevronRight, Download, ExternalLink, Refres
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Field, Modal, PageHead, Sample, Select, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import {
   createEvent,
   deleteCalendarConnection,
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/calendar")({ component: Ca
 
 function CalendarPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const refresh = useLife((s) => s.refresh);
   const [cursor, setCursor] = useState<string | null>(null);
   const [view, setView] = useState<"month" | "week" | "day">("month");
@@ -191,17 +193,17 @@ function CalendarPage() {
   return (
     <div>
       <PageHead
-        title="Calendar"
-        lede="Manage your LifeOS schedule alongside Google Calendar and Outlook feeds (.ics import, sync, export, and one-click add links)."
+        title={t("calendar.title")}
+        lede={t("calendar.lede")}
         action={
           <>
             <Button intent="quiet" onClick={() => void handleExport()}>
               <Download className="size-4" />
-              Export .ics
+              {t("calendar.exportIcs")}
             </Button>
             <Button intent="primary" onClick={() => openNew()}>
               <CalendarPlus className="size-4" />
-              New event
+              {t("calendar.newEvent")}
             </Button>
           </>
         }

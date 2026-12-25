@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getSql } from "@/lib/db";
-import { runAutomations } from "@/lib/lifeos/data.server";
+import { runAutomations, runFinanceCycles } from "@/lib/lifeos/data.server";
 
 /**
  * Server-side scheduled automation runner.
+ * Processes LifeOS notifications AND automated monthly salary credits,
+ * savings/investment deductions, and month-end transfers for every user.
  * Trigger via Vercel Cron / GitHub Actions / system cron with:
  *   POST /api/cron/automations
  *   Authorization: Bearer <CRON_SECRET>
@@ -15,7 +17,7 @@ export const Route = createFileRoute("/api/cron/automations")({
         const expected = process.env.CRON_SECRET?.trim();
         if (!expected) {
           return Response.json(
-            { ok: false, error: "CRON_SECRET is not configured on the server." },
+            { ok: false, error: "Scheduled runner is not configured on this server." },
             { status: 503 },
           );
         }
@@ -30,7 +32,30 @@ export const Route = createFileRoute("/api/cron/automations")({
           const res = await runAutomations(u.user_id, false);
           if (res.ok) totalRan += res.ran;
         }
-        return Response.json({ ok: true, usersChecked: users.length, automationsRan: totalRan });
+        const finUsers = await sql<{ user_id: string }>`select distinct user_id from finance_configs`;
+        let finSalary = 0;
+        let finSavings = 0;
+        let finInvestments = 0;
+        let finMonthEnd = 0;
+        for (const u of finUsers) {
+          const fin = await runFinanceCycles(u.user_id);
+          finSalary += fin.salaryCredits;
+          finSavings += fin.savingsTransfers;
+          finInvestments += fin.investmentTransfers;
+          finMonthEnd += fin.monthEndTransfers;
+        }
+        return Response.json({
+          ok: true,
+          usersChecked: users.length,
+          automationsRan: totalRan,
+          finance: {
+            usersChecked: finUsers.length,
+            salaryCredits: finSalary,
+            savingsTransfers: finSavings,
+            investmentTransfers: finInvestments,
+            monthEndTransfers: finMonthEnd,
+          },
+        });
       },
     },
   },

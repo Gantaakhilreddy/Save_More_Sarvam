@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Calendar, Clock, FileText, ListChecks, Mail, SlidersHorizontal, Sparkles, Target } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge, Button, Card, Modal, Sample } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
+import { AudioPlayerControls } from "@/components/life/voice-controls";
 import { rewriteBriefing, setWidgets } from "@/lib/lifeos/api";
 import { composeBriefing, dayKeyOf, formatMoney, formatWhen, hourIn, todayKey, WIDGETS } from "@/lib/lifeos/logic";
 import { commit, useLife } from "@/lib/lifeos/store";
@@ -10,6 +12,7 @@ export const Route = createFileRoute("/_authenticated/home")({ component: Home }
 
 function Home() {
   const ws = useLife((s) => s.ws);
+  const { t, lang } = useI18n();
   const [now, setNow] = useState<Date | null>(null);
   const [arrange, setArrange] = useState(false);
   const [widgets, setLocal] = useState<string[]>([]);
@@ -22,7 +25,7 @@ function Home() {
   }, []);
 
   const tz = ws?.profile.timezone || "UTC";
-  const locale = ws?.profile.locale || "en";
+  const locale = lang || ws?.profile.locale || "en";
   const today = now ? todayKey(tz, now) : todayKey(tz);
   const hour = now ? hourIn(tz, now) : 12;
   const tasksToday = ws?.tasks.filter((t) => t.status !== "done" && t.dueAt && dayKeyOf(t.dueAt, tz) === today) ?? [];
@@ -58,15 +61,15 @@ function Home() {
     <div className="workspace-home">
       <div className="home-heading flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="home-eyebrow">Personal workspace</p>
+          <p className="home-eyebrow">{t("nav.section.workspace")}</p>
           <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">
-            {ws.profile.preferredName ? `Hello, ${ws.profile.preferredName}` : "Hello"}
+            {ws.profile.preferredName ? `${t("home.title")} · ${ws.profile.preferredName}` : t("home.title")}
           </h1>
           <p className="mt-2 text-sm text-muted">{dateLabel}{now && <> · <span className="num">{formatWhen(now.toISOString(), tz, locale, { hour: "numeric", minute: "2-digit" })}</span></>}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button intent="quiet" onClick={() => { setLocal(shown); setArrange(true); }}><SlidersHorizontal className="size-4" />Customize</Button>
-          <Link to="/assistant" className="home-primary"><Sparkles className="size-4" />Ask LifeOS</Link>
+          <Button intent="quiet" onClick={() => { setLocal(shown); setArrange(true); }}><SlidersHorizontal className="size-4" />{t("home.customize")}</Button>
+          <Link to="/assistant" className="home-primary"><Sparkles className="size-4" />{t("nav.assistant")}</Link>
         </div>
       </div>
 
@@ -94,33 +97,41 @@ function Home() {
       {shown.includes("briefing") ? (
         <section className="briefing-panel mt-7">
           <div className="briefing-copy">
-          <p className="briefing-label"><Sparkles className="size-4" /> Daily briefing</p>
+          <p className="briefing-label"><Sparkles className="size-4" /> {t("home.briefing")}</p>
           <h2 className="mt-4 font-display text-2xl leading-snug sm:text-3xl">{briefing}</h2>
           {ws.profile.briefingDay === today && ws.profile.briefingText ? (
             <p className="mt-4 rounded-2xl bg-paper px-4 py-3 text-sm text-muted">
               <span className="font-medium text-ink">AI rewrite:</span> {ws.profile.briefingText}
             </p>
           ) : null}
-          <Button
-            intent="quiet"
-            className="briefing-action mt-5"
-            disabled={busy}
-            onClick={() => {
-              setBusy(true);
-              void rewriteBriefing({ data: { draft: briefing, day: today } }).then(async (res) => {
-                setBusy(false);
-                if (!res.ok) {
-                  const { toast } = await import("sonner");
-                  toast.error(res.error);
-                  return;
-                }
-                await useLife.getState().refresh();
-              });
-            }}
-          >
-            <Sparkles className="size-4 text-accent" />
-            {busy ? "Rewriting…" : "Rewrite with LifeOS"}
-          </Button>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <Button
+              intent="quiet"
+              className="briefing-action"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                void rewriteBriefing({ data: { draft: briefing, day: today } }).then(async (res) => {
+                  setBusy(false);
+                  if (!res.ok) {
+                    const { toast } = await import("sonner");
+                    toast.error(res.error);
+                    return;
+                  }
+                  await useLife.getState().refresh();
+                });
+              }}
+            >
+              <Sparkles className="size-4 text-accent" />
+              {busy ? "Rewriting…" : "Rewrite with LifeOS"}
+            </Button>
+            <AudioPlayerControls
+              text={ws.profile.briefingDay === today && ws.profile.briefingText ? ws.profile.briefingText : briefing}
+              languageCode={ws.profile.aiVoiceLang || "en-IN"}
+              speaker={ws.profile.aiVoiceSpeaker || "shubh"}
+              label="Listen to briefing"
+            />
+          </div>
           </div>
           <div className="briefing-aside">
             <div className="briefing-orbit" aria-hidden="true"><span /><span /><span /><span /></div>

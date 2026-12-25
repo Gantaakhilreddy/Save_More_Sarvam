@@ -3,6 +3,7 @@ import { CalendarClock, ChevronLeft, ChevronRight, GripVertical, Sparkles } from
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, PageHead, Sample } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import { applyProposal, scheduleTask } from "@/lib/lifeos/api";
 import { dayKeyOf, formatWhen, hourIn, shiftDay, todayKey, zonedToUtc } from "@/lib/lifeos/logic";
 import { autoPlanDay, findFreeSlots } from "@/lib/lifeos/planning";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/day")({ component: DayPage
 
 function DayPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const [day, setDay] = useState<string | null>(null);
   const [dragHour, setDragHour] = useState<number | null>(null);
   const [pickedTask, setPickedTask] = useState<number | null>(null);
@@ -49,18 +51,18 @@ function DayPage() {
   return (
     <div>
       <PageHead
-        title="My Day"
-        lede="Drag an unscheduled task onto any hour — or tap a task and tap a slot. Synced Google & Outlook events appear automatically."
+        title={t("day.title")}
+        lede={t("day.lede")}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <Button intent="primary" onClick={() => setPlanOpen((v) => !v)}>
               <Sparkles className="size-4" />
-              Auto-plan day
+              {t("day.autoPlan")}
             </Button>
             <Button size="icon" intent="quiet" aria-label="Previous day" onClick={() => setDay(shiftDay(current, -1))}>
               <ChevronLeft className="size-4" />
             </Button>
-            <Button intent="quiet" onClick={() => setDay(today)}>Today</Button>
+            <Button intent="quiet" onClick={() => setDay(today)}>{t("common.today")}</Button>
             <Button size="icon" intent="quiet" aria-label="Next day" onClick={() => setDay(shiftDay(current, 1))}>
               <ChevronRight className="size-4" />
             </Button>

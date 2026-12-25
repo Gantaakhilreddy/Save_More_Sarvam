@@ -2,6 +2,48 @@ import { readInBatches } from "@/lib/lifeos/read-batches";
 import { measureOperation } from "@/lib/lifeos/observability.server";
 import { getSql, dbSource, type Sql } from "@/lib/db";
 import {
+  contributeToSavingsGoal as contributeSavingsGoalDb,
+  createRecurringAllocation as createRecurringAllocationDb,
+  createSavingsGoal as createSavingsGoalDb,
+  deleteRecurringAllocation as deleteRecurringAllocationDb,
+  deleteSavingsGoal as deleteSavingsGoalDb,
+  loadFinanceState,
+  logFinanceAudit,
+  reconcileFinanceAccounts,
+  runMonthlyFinanceAutomation,
+  saveFinanceConfig as saveFinanceConfigDb,
+  toggleRecurringAllocation as toggleRecurringAllocationDb,
+  updateSavingsGoal as updateSavingsGoalDb,
+} from "@/lib/lifeos/finance.server";
+import { advanceBillDate } from "@/lib/lifeos/finance";
+import { getAiConfig } from "@/lib/lifeos/ai-config.server";
+import { hasVoiceAgentsKey, setAiTelemetrySink } from "@/lib/lifeos/sarvam.server";
+
+// Register centralized zero-PII telemetry sink so every Sarvam gateway call persists usage & cost metrics.
+setAiTelemetrySink((ev) => {
+  void getSql()
+    .then((sql) =>
+      sql`
+        insert into ai_telemetry (
+          user_id, feature, model_id, input_tokens, output_tokens, audio_seconds,
+          chars_generated, doc_pages, estimated_cost_micros, status, duration_ms
+        )
+        values (
+          ${ev.userId || "system"}, ${ev.feature}, ${ev.modelId},
+          ${Math.max(0, Math.round(ev.inputTokens ?? 0))},
+          ${Math.max(0, Math.round(ev.outputTokens ?? 0))},
+          ${Math.max(0, ev.audioSeconds ?? 0)},
+          ${Math.max(0, Math.round(ev.charsGenerated ?? 0))},
+          ${Math.max(0, Math.round(ev.docPages ?? 0))},
+          ${Math.max(0, Math.round(ev.estimatedCostMicros ?? 0))},
+          ${ev.status},
+          ${Math.max(0, Math.round(ev.durationMs ?? 0))}
+        )
+      `,
+    )
+    .catch(() => undefined);
+});
+import {
   addRecurrence,
   clip,
   parseJson,
@@ -185,6 +227,13 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     select count as n, coalesce(total_tokens, 0)::int as tokens from ai_usage where user_id = ${userId} and day = ${today}
   `;
 
+  // Automatically catch up any due/missed salary credits, savings/investment allocations, or month-end transfers (idempotent)
+  try {
+    await runMonthlyFinanceAutomation(sql, userId, str(p.timezone) || "UTC");
+  } catch (err) {
+    console.warn("[finance] auto-cycle skipped:", err instanceof Error ? err.message : "error");
+  }
+
   const [
     taskRows,
     subRows,
@@ -254,10 +303,10 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     from documents where user_id = ${userId} order by created_at desc limit 80
   `,
     () => sql<Row>`
-    select * from transactions where user_id = ${userId} order by occurred_on desc, id desc limit 240
+    select *, occurred_on::text as occurred_on_text from transactions where user_id = ${userId} order by occurred_on desc, id desc limit 240
   `,
     () => sql<Row>`select * from budgets where user_id = ${userId} order by month desc, category`,
-    () => sql<Row>`select * from bills where user_id = ${userId} order by next_due`,
+    () => sql<Row>`select *, next_due::text as next_due_text from bills where user_id = ${userId} order by next_due`,
     () => sql<Row>`select * from goals where user_id = ${userId} order by created_at desc`,
     () => sql<Row>`select * from milestones where user_id = ${userId} order by id`,
     () => sql<Row>`select * from habits where user_id = ${userId} order by id`,
@@ -391,20 +440,29 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
   }));
 
 
-  const transactions: Txn[] = txRows.map((t) => ({
-    id: num(t.id),
-    kind: str(t.kind),
-    amountMinor: num(t.amount_minor),
-    currency: str(t.currency),
-    category: str(t.category),
-    subcategory: str(t.subcategory),
-    paymentMethod: str(t.payment_method),
-    merchant: str(t.merchant),
-    recurrence: str(t.recurrence),
-    note: str(t.note),
-    occurredOn: day(t.occurred_on) ?? "",
-    source: str(t.source),
-  }));
+  const transactions: Txn[] = txRows.map((t) => {
+    const occurredOn = str(t.occurred_on_text) ? str(t.occurred_on_text).slice(0, 10) : (day(t.occurred_on) ?? "");
+    return {
+      id: num(t.id),
+      kind: str(t.kind),
+      amountMinor: num(t.amount_minor),
+      currency: str(t.currency),
+      category: str(t.category),
+      subcategory: str(t.subcategory),
+      paymentMethod: str(t.payment_method),
+      merchant: str(t.merchant),
+      recurrence: str(t.recurrence),
+      note: str(t.note),
+      occurredOn,
+      source: str(t.source),
+      account: str(t.account) || "main",
+      counterpartyAccount: str(t.counterparty_account),
+      direction: str(t.direction),
+      cycleId: str(t.cycle_id) || occurredOn.slice(0, 7),
+      reference: str(t.reference),
+      status: str(t.status) || "completed",
+    };
+  });
 
   const budgets: Budget[] = budgetRows.map((b) => ({
     id: num(b.id),
@@ -412,6 +470,8 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     amountMinor: num(b.amount_minor),
     currency: str(b.currency),
     month: str(b.month),
+    warningPct: num(b.warning_pct) || 70,
+    criticalPct: num(b.critical_pct) || 90,
   }));
 
   const bills: Bill[] = billRows.map((b) => ({
@@ -420,11 +480,18 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     amountMinor: num(b.amount_minor),
     currency: str(b.currency),
     cadence: str(b.cadence),
-    nextDue: day(b.next_due) ?? "",
+    nextDue: str(b.next_due_text) ? str(b.next_due_text).slice(0, 10) : (day(b.next_due) ?? ""),
     category: str(b.category),
     active: bool(b.active),
     source: str(b.source),
+    status: str(b.status) || "upcoming",
+    paymentAccount: str(b.payment_account) || "main",
+    lastPaidOn: day(b.last_paid_on),
+    reminderDays: num(b.reminder_days) || 3,
+    notes: str(b.notes),
   }));
+
+  const financeState = await loadFinanceState(sql, userId, profile.currency || "INR");
 
 
 
@@ -632,6 +699,12 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     transactions,
     budgets,
     bills,
+    financeConfig: financeState.financeConfig,
+    financeAccounts: financeState.financeAccounts,
+    financeCycles: financeState.financeCycles,
+    recurringAllocations: financeState.recurringAllocations,
+    savingsGoals: financeState.savingsGoals,
+    financeAuditLogs: financeState.financeAuditLogs,
     goals,
     habits,
     trips,
@@ -720,6 +793,14 @@ export async function updateProfile(
       updated_at = now()
     where user_id = ${userId}
   `;
+  return { ok: true };
+}
+
+export async function updateLocale(userId: string, locale: string): Promise<Result> {
+  const sql = await ensureProfile(userId);
+  const { normalizeLanguageCode } = await import("@/lib/lifeos/i18n");
+  const clean = normalizeLanguageCode(locale, "en");
+  await sql`update profiles set locale = ${clean}, updated_at = now() where user_id = ${userId}`;
   return { ok: true };
 }
 
@@ -1144,70 +1225,287 @@ export async function deleteDocument(userId: string, id: number): Promise<Result
 
 export async function createTransaction(
   userId: string,
-  input: { kind: string; amount: string; currency?: string; category?: string; note?: string; occurredOn?: string; source?: string },
+  input: {
+    kind: string;
+    amount: string;
+    currency?: string;
+    category?: string;
+    subcategory?: string;
+    paymentMethod?: string;
+    merchant?: string;
+    note?: string;
+    occurredOn?: string;
+    source?: string;
+    account?: string;
+    counterpartyAccount?: string;
+    direction?: string;
+    cycleId?: string;
+    reference?: string;
+    idempotencyKey?: string | null;
+  },
 ): Promise<Result<{ id: number }>> {
   const sql = await ensureProfile(userId);
   const lim = await limits(sql, userId);
-  const currency = clip(input.currency, 8) || str(lim?.currency) || "USD";
+  const currency = clip(input.currency, 8).toUpperCase() || str(lim?.currency) || "INR";
   const minor = toMinor(input.amount, currency);
-  if (minor == null) return fail("Enter a valid amount.");
-  if (input.kind !== "income" && input.kind !== "expense") return fail("Type must be income or expense.");
+  if (minor == null || minor <= 0) return fail("Enter a valid positive amount.");
+  const kind = input.kind.trim().toLowerCase();
+  if (kind !== "income" && kind !== "expense" && kind !== "refund" && kind !== "transfer") {
+    return fail("Type must be income, expense, refund, or transfer.");
+  }
   const when = clip(input.occurredOn, 10) || todayKey(str(lim?.timezone) || "UTC");
-  const rows = await sql<{ id: number }>`
-    insert into transactions (user_id, kind, amount_minor, currency, category, note, occurred_on, source)
-    values (
-      ${userId}, ${input.kind}, ${minor}, ${currency}, ${clip(input.category, 40) || "General"},
-      ${clip(input.note, 400)}, ${when}, ${clip(input.source, 20) || "user"}
-    ) returning id
-  `;
+  const cycleId = clip(input.cycleId, 7) || when.slice(0, 7);
+  const account = input.account === "savings" || input.account === "investments" ? input.account : "main";
+  const counterparty = input.counterpartyAccount === "savings" || input.counterpartyAccount === "investments" || input.counterpartyAccount === "main"
+    ? input.counterpartyAccount
+    : kind === "transfer" ? (account === "main" ? "savings" : "main") : "";
+  const direction = input.direction || (kind === "expense" ? "debit" : "credit");
+  const defaultCat = kind === "income" ? "Income" : kind === "transfer" ? "Savings" : "General";
+  const category = clip(input.category, 40) || defaultCat;
+  const reference = clip(input.reference, 40) || (kind === "income" && category.toLowerCase() === "salary" ? "salary" : "user");
+  const note = clip(input.note, 400);
+
+  const rows = input.idempotencyKey
+    ? await sql<{ id: number }>`
+        insert into transactions (
+          user_id, kind, amount_minor, currency, category, subcategory, payment_method, merchant,
+          note, occurred_on, source, account, counterparty_account, direction, cycle_id, reference, idempotency_key
+        )
+        values (
+          ${userId}, ${kind}, ${minor}, ${currency}, ${category}, ${clip(input.subcategory, 40)},
+          ${clip(input.paymentMethod, 40)}, ${clip(input.merchant, 120)}, ${note}, ${when},
+          ${clip(input.source, 20) || "user"}, ${account}, ${counterparty}, ${direction}, ${cycleId}, ${reference},
+          ${clip(input.idempotencyKey, 120)}
+        )
+        on conflict (user_id, idempotency_key) where idempotency_key is not null do nothing
+        returning id
+      `
+    : await sql<{ id: number }>`
+        insert into transactions (
+          user_id, kind, amount_minor, currency, category, subcategory, payment_method, merchant,
+          note, occurred_on, source, account, counterparty_account, direction, cycle_id, reference
+        )
+        values (
+          ${userId}, ${kind}, ${minor}, ${currency}, ${category}, ${clip(input.subcategory, 40)},
+          ${clip(input.paymentMethod, 40)}, ${clip(input.merchant, 120)}, ${note}, ${when},
+          ${clip(input.source, 20) || "user"}, ${account}, ${counterparty}, ${direction}, ${cycleId}, ${reference}
+        ) returning id
+      `;
+
+  await reconcileFinanceAccounts(sql, userId, currency);
+  if (!rows[0]) return fail("This transaction has already been recorded.");
   return { ok: true, id: rows[0].id };
+}
+
+export async function updateTransaction(
+  userId: string,
+  input: {
+    id: number;
+    kind?: string;
+    amount?: string;
+    currency?: string;
+    category?: string;
+    note?: string;
+    occurredOn?: string;
+    account?: string;
+    counterpartyAccount?: string;
+  },
+): Promise<Result> {
+  const sql = await ensureProfile(userId);
+  const existingRows = await sql<Row>`select * from transactions where id = ${input.id} and user_id = ${userId}`;
+  const ex = existingRows[0];
+  if (!ex) return fail("Transaction not found.");
+  const oldCurrency = str(ex.currency) || "INR";
+  const currency = clip(input.currency, 8).toUpperCase() || oldCurrency;
+  const minor = input.amount !== undefined ? toMinor(input.amount, currency) : num(ex.amount_minor);
+  if (minor == null || minor <= 0) return fail("Enter a valid positive amount.");
+  const kind = input.kind ? input.kind.trim().toLowerCase() : str(ex.kind);
+  if (kind !== "income" && kind !== "expense" && kind !== "refund" && kind !== "transfer") {
+    return fail("Type must be income, expense, refund, or transfer.");
+  }
+  const occurredOn = input.occurredOn ? clip(input.occurredOn, 10) : (day(ex.occurred_on) ?? todayKey("UTC"));
+  const cycleId = occurredOn.slice(0, 7);
+  const account = input.account ? (input.account === "savings" || input.account === "investments" ? input.account : "main") : (str(ex.account) || "main");
+  const counterparty = input.counterpartyAccount !== undefined
+    ? (input.counterpartyAccount === "savings" || input.counterpartyAccount === "investments" || input.counterpartyAccount === "main" ? input.counterpartyAccount : "")
+    : str(ex.counterparty_account);
+
+  await sql`
+    update transactions
+    set
+      kind = ${kind},
+      amount_minor = ${minor},
+      currency = ${currency},
+      category = ${input.category !== undefined ? (clip(input.category, 40) || "General") : str(ex.category)},
+      note = ${input.note !== undefined ? clip(input.note, 400) : str(ex.note)},
+      occurred_on = ${occurredOn},
+      cycle_id = ${cycleId},
+      account = ${account},
+      counterparty_account = ${counterparty}
+    where id = ${input.id} and user_id = ${userId}
+  `;
+  await logFinanceAudit(sql, userId, "edit_transaction", "transaction", input.id, input.note ?? str(ex.note), minor, currency);
+  await reconcileFinanceAccounts(sql, userId, oldCurrency);
+  if (currency !== oldCurrency) await reconcileFinanceAccounts(sql, userId, currency);
+  return { ok: true };
 }
 
 export async function deleteTransaction(userId: string, id: number): Promise<Result> {
   const sql = await ensureProfile(userId);
+  const existing = await sql<{ currency: string; note: string; amount_minor: number }>`
+    select currency, note, amount_minor from transactions where id = ${id} and user_id = ${userId}
+  `;
   await sql`delete from transactions where id = ${id} and user_id = ${userId}`;
+  if (existing[0]?.currency) {
+    await logFinanceAudit(sql, userId, "delete_transaction", "transaction", id, str(existing[0].note), num(existing[0].amount_minor), str(existing[0].currency));
+    await reconcileFinanceAccounts(sql, userId, str(existing[0].currency));
+  }
   return { ok: true };
+}
+
+export async function createRecurringAllocation(
+  userId: string,
+  input: Parameters<typeof createRecurringAllocationDb>[2],
+) {
+  const sql = await ensureProfile(userId);
+  return createRecurringAllocationDb(sql, userId, input);
+}
+
+export async function toggleRecurringAllocation(userId: string, id: number, enabled: boolean) {
+  const sql = await ensureProfile(userId);
+  return toggleRecurringAllocationDb(sql, userId, id, enabled);
+}
+
+export async function deleteRecurringAllocation(userId: string, id: number) {
+  const sql = await ensureProfile(userId);
+  return deleteRecurringAllocationDb(sql, userId, id);
+}
+
+export async function saveFinanceConfig(
+  userId: string,
+  input: Parameters<typeof saveFinanceConfigDb>[2],
+): Promise<Result> {
+  const sql = await ensureProfile(userId);
+  return saveFinanceConfigDb(sql, userId, input);
+}
+
+export async function runFinanceCycles(
+  userId: string,
+  opts?: { forceSalaryCycle?: string; forceMonthEndCycle?: string },
+) {
+  const sql = await ensureProfile(userId);
+  const lim = await limits(sql, userId);
+  return runMonthlyFinanceAutomation(sql, userId, str(lim?.timezone) || "UTC", opts);
+}
+
+export async function createSavingsGoal(
+  userId: string,
+  input: Parameters<typeof createSavingsGoalDb>[2],
+) {
+  const sql = await ensureProfile(userId);
+  return createSavingsGoalDb(sql, userId, input);
+}
+
+export async function updateSavingsGoal(
+  userId: string,
+  input: Parameters<typeof updateSavingsGoalDb>[2],
+) {
+  const sql = await ensureProfile(userId);
+  return updateSavingsGoalDb(sql, userId, input);
+}
+
+export async function contributeToSavingsGoal(
+  userId: string,
+  input: Parameters<typeof contributeSavingsGoalDb>[3],
+) {
+  const sql = await ensureProfile(userId);
+  const lim = await limits(sql, userId);
+  return contributeSavingsGoalDb(sql, userId, str(lim?.timezone) || "UTC", input);
+}
+
+export async function deleteSavingsGoal(userId: string, id: number) {
+  const sql = await ensureProfile(userId);
+  return deleteSavingsGoalDb(sql, userId, id);
 }
 
 export async function upsertBudget(
   userId: string,
-  input: { category: string; amount: string; month: string; currency?: string },
+  input: { category: string; amount: string; month: string; currency?: string; warningPct?: number; criticalPct?: number },
 ): Promise<Result> {
   const sql = await ensureProfile(userId);
   const lim = await limits(sql, userId);
-  const currency = clip(input.currency, 8) || str(lim?.currency) || "USD";
+  const currency = clip(input.currency, 8) || str(lim?.currency) || "INR";
   const minor = toMinor(input.amount, currency);
   const category = clip(input.category, 40);
   const month = clip(input.month, 7);
-  if (!category || !month || minor == null) return fail("Category, month, and amount are required.");
+  if (!category || !month || minor == null || minor <= 0) return fail("Category, month, and positive amount are required.");
+  const warn = Math.max(10, Math.min(99, Math.round(Number(input.warningPct) || 70)));
+  const crit = Math.max(warn, Math.min(100, Math.round(Number(input.criticalPct) || 90)));
   await sql`
-    insert into budgets (user_id, category, amount_minor, currency, month)
-    values (${userId}, ${category}, ${minor}, ${currency}, ${month})
+    insert into budgets (user_id, category, amount_minor, currency, month, warning_pct, critical_pct)
+    values (${userId}, ${category}, ${minor}, ${currency}, ${month}, ${warn}, ${crit})
     on conflict (user_id, category, month, currency)
-    do update set amount_minor = excluded.amount_minor
+    do update set amount_minor = excluded.amount_minor, warning_pct = excluded.warning_pct, critical_pct = excluded.critical_pct
   `;
+  return { ok: true };
+}
+
+export async function deleteBudget(userId: string, id: number): Promise<Result> {
+  const sql = await ensureProfile(userId);
+  await sql`delete from budgets where id = ${id} and user_id = ${userId}`;
   return { ok: true };
 }
 
 export async function createBill(
   userId: string,
-  input: { name: string; amount: string; currency?: string; cadence?: string; nextDue: string; category?: string; source?: string },
+  input: { name: string; amount: string; currency?: string; cadence?: string; nextDue: string; category?: string; paymentAccount?: string; reminderDays?: number; notes?: string; source?: string },
 ): Promise<Result<{ id: number }>> {
   const sql = await ensureProfile(userId);
   const lim = await limits(sql, userId);
-  const currency = clip(input.currency, 8) || str(lim?.currency) || "USD";
+  const currency = clip(input.currency, 8) || str(lim?.currency) || "INR";
   const minor = toMinor(input.amount, currency);
   const name = clip(input.name, 120);
-  if (!name || minor == null || !input.nextDue) return fail("Bill needs a name, amount, and due date.");
+  if (!name || minor == null || minor <= 0 || !input.nextDue) return fail("Bill needs a name, positive amount, and due date.");
   const cadence = CADENCE.has(input.cadence ?? "") ? (input.cadence as string) : "monthly";
+  const payAcc = input.paymentAccount === "savings" ? "savings" : "main";
+  const remDays = Math.max(0, Math.min(30, Math.round(Number(input.reminderDays) || 3)));
   const rows = await sql<{ id: number }>`
-    insert into bills (user_id, name, amount_minor, currency, cadence, next_due, category, source)
+    insert into bills (user_id, name, amount_minor, currency, cadence, next_due, category, source, status, payment_account, reminder_days, notes)
     values (
       ${userId}, ${name}, ${minor}, ${currency}, ${cadence}, ${input.nextDue},
-      ${clip(input.category, 40) || "Bills"}, ${clip(input.source, 20) || "user"}
+      ${clip(input.category, 40) || "Bills"}, ${clip(input.source, 20) || "user"}, 'upcoming', ${payAcc}, ${remDays}, ${clip(input.notes, 300)}
     ) returning id
   `;
   return { ok: true, id: rows[0].id };
+}
+
+export async function updateBill(
+  userId: string,
+  input: { id: number; name?: string; amount?: string; nextDue?: string; cadence?: string; category?: string; active?: boolean; status?: string },
+): Promise<Result> {
+  const sql = await ensureProfile(userId);
+  const rows = await sql<Row>`select * from bills where id = ${input.id} and user_id = ${userId}`;
+  const b = rows[0];
+  if (!b) return fail("Bill not found.");
+  const currency = str(b.currency) || "INR";
+  const minor = input.amount !== undefined ? toMinor(input.amount, currency) : num(b.amount_minor);
+  if (minor == null || minor <= 0) return fail("Enter a positive bill amount.");
+  const cadence = input.cadence && CADENCE.has(input.cadence) ? input.cadence : str(b.cadence) || "monthly";
+  const status = input.status === "cancelled" || input.status === "paid" || input.status === "upcoming" ? input.status : str(b.status) || "upcoming";
+  const active = input.active !== undefined ? input.active : (status !== "cancelled");
+  await sql`
+    update bills
+    set
+      name = ${input.name !== undefined ? (clip(input.name, 120) || str(b.name)) : str(b.name)},
+      amount_minor = ${minor},
+      next_due = ${input.nextDue ? clip(input.nextDue, 10) : (day(b.next_due) ?? todayKey("UTC"))},
+      cadence = ${cadence},
+      category = ${input.category !== undefined ? (clip(input.category, 40) || "Bills") : str(b.category)},
+      active = ${active},
+      status = ${status}
+    where id = ${input.id} and user_id = ${userId}
+  `;
+  return { ok: true };
 }
 
 export async function markBillPaid(userId: string, id: number): Promise<Result> {
@@ -1216,19 +1514,25 @@ export async function markBillPaid(userId: string, id: number): Promise<Result> 
   const b = rows[0];
   if (!b) return fail("Bill not found.");
   const due = day(b.next_due) ?? todayKey("UTC");
-  const cadence = str(b.cadence);
-  const next = cadence === "weekly" ? shiftDay(due, 7) : cadence === "yearly" ? shiftDay(due, 365) : shiftDay(due, 30);
-  await sql`update bills set next_due = ${next} where id = ${id} and user_id = ${userId}`;
+  const cadence = str(b.cadence) || "monthly";
+  const next = advanceBillDate(due, cadence);
+  const idempotencyKey = `bill_paid:${id}:${due}`;
   const major = str(b.currency) === "JPY" ? String(num(b.amount_minor)) : (num(b.amount_minor) / 100).toFixed(2);
-  await createTransaction(userId, {
+  const txRes = await createTransaction(userId, {
     kind: "expense",
     amount: major,
     currency: str(b.currency),
     category: str(b.category) || "Bills",
     note: `Paid ${str(b.name)}`,
     occurredOn: due,
+    account: str(b.payment_account) === "savings" ? "savings" : "main",
     source: "bill",
+    reference: "bill_payment",
+    idempotencyKey,
   });
+  if (!txRes.ok) return txRes;
+  await sql`update bills set next_due = ${next}, last_paid_on = ${due}, status = 'upcoming' where id = ${id} and user_id = ${userId}`;
+  await logFinanceAudit(sql, userId, "bill_paid", "bill", id, `${str(b.name)} (${due})`, num(b.amount_minor), str(b.currency));
   return { ok: true };
 }
 
@@ -2141,10 +2445,41 @@ export async function loadAdmin(userId: string) {
   const [errors] = await sql<{ n: number }>`select count(*)::int as n from automation_runs where status = 'error' and ran_at > now() - interval '7 days'`;
   const support = await sql<Row>`select id, email, subject, body, status, created_at from support_requests order by id desc limit 40`;
   const plans = await sql<Row>`select * from plans order by ai_daily`;
+  const [telTotals] = await sql<Row>`
+    select
+      count(*)::int as requests,
+      coalesce(sum(input_tokens), 0)::bigint as input_tokens,
+      coalesce(sum(output_tokens), 0)::bigint as output_tokens,
+      coalesce(sum(audio_seconds), 0)::float as audio_seconds,
+      coalesce(sum(chars_generated), 0)::bigint as chars_generated,
+      coalesce(sum(doc_pages), 0)::int as doc_pages,
+      coalesce(sum(estimated_cost_micros), 0)::bigint as cost_micros,
+      coalesce(sum(case when status = 'error' then 1 else 0 end), 0)::int as errors
+    from ai_telemetry
+    where created_at > now() - interval '30 days'
+  `;
+  const [telDaily] = await sql<Row>`
+    select coalesce(sum(estimated_cost_micros), 0)::bigint as cost_micros, count(*)::int as requests
+    from ai_telemetry where created_at >= current_date
+  `;
+  const byModel = await sql<Row>`
+    select model_id, feature, count(*)::int as requests,
+           coalesce(sum(input_tokens), 0)::bigint as input_tokens,
+           coalesce(sum(output_tokens), 0)::bigint as output_tokens,
+           coalesce(sum(estimated_cost_micros), 0)::bigint as cost_micros,
+           coalesce(sum(case when status = 'error' then 1 else 0 end), 0)::int as errors
+    from ai_telemetry
+    where created_at > now() - interval '30 days'
+    group by model_id, feature
+    order by requests desc
+    limit 20
+  `;
+  const cfg = getAiConfig();
   return {
     ok: true as const,
     database: dbSource,
     aiAvailable: Boolean(process.env.SARVAM_API_KEY?.trim()),
+    voiceAgentsAvailable: hasVoiceAgentsKey(),
     users: users?.n ?? 0,
     newUsers: fresh?.n ?? 0,
     activeSessions: active?.n ?? 0,
@@ -2152,6 +2487,30 @@ export async function loadAdmin(userId: string) {
     byPlan: byPlan.map((r) => ({ planId: str(r.plan_id), n: num(r.n) })),
     aiCalls: ai?.n ?? 0,
     automationErrors: errors?.n ?? 0,
+    aiDashboard: {
+      requests30d: num(telTotals?.requests),
+      inputTokens30d: num(telTotals?.input_tokens),
+      outputTokens30d: num(telTotals?.output_tokens),
+      audioSeconds30d: Number(telTotals?.audio_seconds ?? 0),
+      charsGenerated30d: num(telTotals?.chars_generated),
+      docPages30d: num(telTotals?.doc_pages),
+      estimatedCostInr30d: num(telTotals?.cost_micros) / 1_000_000,
+      errors30d: num(telTotals?.errors),
+      requestsToday: num(telDaily?.requests),
+      estimatedCostInrToday: num(telDaily?.cost_micros) / 1_000_000,
+      dailyBudgetInr: cfg.dailyBudgetMicros / 1_000_000,
+      monthlyBudgetInr: cfg.monthlyBudgetMicros / 1_000_000,
+      models: cfg.models,
+      byModel: byModel.map((r) => ({
+        modelId: str(r.model_id),
+        feature: str(r.feature),
+        requests: num(r.requests),
+        inputTokens: num(r.input_tokens),
+        outputTokens: num(r.output_tokens),
+        costInr: num(r.cost_micros) / 1_000_000,
+        errors: num(r.errors),
+      })),
+    },
     support: support.map((s) => ({
       id: num(s.id),
       email: str(s.email),

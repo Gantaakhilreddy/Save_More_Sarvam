@@ -42,6 +42,14 @@ export const updateProfile = createServerFn({ method: "POST" })
     return run(context.userId, data);
   });
 
+export const updateLocale = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { locale: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateLocale: run } = await import("./data.server");
+    return run(context.userId, data.locale);
+  });
+
 export const setWidgets = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator((input: { widgets: string[] }) => input)
@@ -268,9 +276,191 @@ export const deleteDocument = createServerFn({ method: "POST" })
 
 export const createTransaction = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: { kind: string; amount: string; currency?: string; category?: string; note?: string; occurredOn?: string }) => input)
+  .validator((input: {
+    kind: string;
+    amount: string;
+    currency?: string;
+    category?: string;
+    subcategory?: string;
+    paymentMethod?: string;
+    merchant?: string;
+    note?: string;
+    occurredOn?: string;
+    account?: string;
+    counterpartyAccount?: string;
+  }) => input)
   .handler(async ({ context, data }) => {
     const { createTransaction: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateTransaction = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    id: number;
+    kind?: string;
+    amount?: string;
+    currency?: string;
+    category?: string;
+    note?: string;
+    occurredOn?: string;
+    account?: string;
+    counterpartyAccount?: string;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateTransaction: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const saveFinanceConfig = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    monthlySalary: string;
+    salaryDay: number;
+    salaryDescription?: string;
+    effectiveFromCycle?: string;
+    currency?: string;
+    destinationAccount?: string;
+    autoSalaryEnabled?: boolean;
+    monthlySavings: string;
+    monthlyInvestment: string;
+    emergencyReserve?: string;
+    autoMonthEndTransfer?: boolean;
+    goalAllocationMode?: string;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { saveFinanceConfig: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const createRecurringAllocation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    name: string;
+    category?: string;
+    amount: string;
+    currency?: string;
+    cadence?: string;
+    priority?: number;
+    destinationAccount?: string;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { createRecurringAllocation: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const toggleRecurringAllocation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; enabled: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { toggleRecurringAllocation: run } = await import("./data.server");
+    return run(context.userId, data.id, data.enabled);
+  });
+
+export const deleteRecurringAllocation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteRecurringAllocation: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const runFinanceCycles = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { forceSalaryCycle?: string; forceMonthEndCycle?: string } | undefined) => input ?? {})
+  .handler(async ({ context, data }) => {
+    const { runFinanceCycles: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const createSavingsGoal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    name: string;
+    category?: string;
+    description?: string;
+    targetAmount: string;
+    currentAmount?: string;
+    currency?: string;
+    targetDate?: string | null;
+    priority?: string;
+    allocationPct?: number;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { createSavingsGoal: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateSavingsGoal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    id: number;
+    name?: string;
+    category?: string;
+    description?: string;
+    targetAmount?: string;
+    currency?: string;
+    targetDate?: string | null;
+    priority?: string;
+    status?: string;
+    allocationPct?: number;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateSavingsGoal: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const contributeToSavingsGoal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    goalId: number;
+    amount: string;
+    note?: string;
+    recordTransfer?: boolean;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { contributeToSavingsGoal: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const deleteSavingsGoal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteSavingsGoal: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
+export const assessPurchaseAffordability = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    name: string;
+    amount: string;
+    category?: string;
+    description?: string;
+    deadline?: string;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { assessPurchaseAffordability: run } = await import("./ai.server");
+    return run(context.userId, data);
+  });
+
+export const confirmBillProposal = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: {
+    extractionId: number;
+    action: "save_bill" | "save_expense" | "dismiss";
+    amount?: string;
+    provider?: string;
+    category?: string;
+    dueDate?: string;
+    invoiceDate?: string;
+    cadence?: string;
+    createReminderDays?: number | null;
+    allowDuplicate?: boolean;
+  }) => input)
+  .handler(async ({ context, data }) => {
+    const { confirmBillProposal: run } = await import("./bills.server");
     return run(context.userId, data);
   });
 
@@ -284,17 +474,33 @@ export const deleteTransaction = createServerFn({ method: "POST" })
 
 export const upsertBudget = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: { category: string; amount: string; month: string; currency?: string }) => input)
+  .validator((input: { category: string; amount: string; month: string; currency?: string; warningPct?: number; criticalPct?: number }) => input)
   .handler(async ({ context, data }) => {
     const { upsertBudget: run } = await import("./data.server");
     return run(context.userId, data);
   });
 
+export const deleteBudget = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteBudget: run } = await import("./data.server");
+    return run(context.userId, data.id);
+  });
+
 export const createBill = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: { name: string; amount: string; currency?: string; cadence?: string; nextDue: string; category?: string }) => input)
+  .validator((input: { name: string; amount: string; currency?: string; cadence?: string; nextDue: string; category?: string; paymentAccount?: string; reminderDays?: number; notes?: string }) => input)
   .handler(async ({ context, data }) => {
     const { createBill: run } = await import("./data.server");
+    return run(context.userId, data);
+  });
+
+export const updateBill = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; name?: string; amount?: string; nextDue?: string; cadence?: string; category?: string; active?: boolean; status?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { updateBill: run } = await import("./data.server");
     return run(context.userId, data);
   });
 

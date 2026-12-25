@@ -21,8 +21,10 @@ test("exact low-cost Sarvam model defaults match specification", () => {
   assert.equal(DEFAULT_SARVAM_MODELS.chat, "sarvam-105b-conversations");
   assert.equal(DEFAULT_SARVAM_MODELS.reasoning, "sarvam-105b");
   assert.equal(DEFAULT_SARVAM_MODELS.classify, "glm5.3-flash");
+  assert.equal(DEFAULT_SARVAM_MODELS.prism, "sarvam-prism");
   assert.equal(DEFAULT_SARVAM_MODELS.longDoc, "deepseekv4.1-flash-1017");
   assert.equal(DEFAULT_SARVAM_MODELS.stt, "saaras:v4");
+  assert.equal(DEFAULT_SARVAM_MODELS.dictate, "saaras:v4");
   assert.equal(DEFAULT_SARVAM_MODELS.tts, "bulbul:v4-flash");
   assert.equal(DEFAULT_SARVAM_MODELS.vision, "sarvam-vision-v1");
   assert.equal(DEFAULT_SARVAM_MODELS.embedding, "embeddinggemma-2");
@@ -43,13 +45,15 @@ test("selectSarvamModel routes every capability to its exact designated model", 
 
   assert.equal(selectSarvamModel("classification", undefined, cfg).model, "glm5.3-flash");
   assert.equal(selectSarvamModel("intent", undefined, cfg).model, "glm5.3-flash");
-  assert.equal(selectSarvamModel("short_summary", undefined, cfg).model, "glm5.3-flash");
+  assert.equal(selectSarvamModel("short_summary", undefined, cfg).model, "sarvam-105b-conversations");
 
-  // Short document stays on lightweight classifier; long document routes to deepseekv4.1-flash-1017
-  assert.equal(selectSarvamModel("long_document", { contentChars: 1200 }, cfg).model, "glm5.3-flash");
+  // Short document stays on fast chat model; long document routes to deepseekv4.1-flash-1017
+  assert.equal(selectSarvamModel("long_document", { contentChars: 1200 }, cfg).model, "sarvam-105b-conversations");
   assert.equal(selectSarvamModel("long_document", { contentChars: 20_000 }, cfg).model, "deepseekv4.1-flash-1017");
 
+  assert.equal(selectSarvamModel("prism_decision", undefined, cfg).model, "sarvam-prism");
   assert.equal(selectSarvamModel("stt", undefined, cfg).model, "saaras:v4");
+  assert.equal(selectSarvamModel("dictate", undefined, cfg).model, "saaras:v4");
   assert.equal(selectSarvamModel("tts", undefined, cfg).model, "bulbul:v4-flash");
   assert.equal(selectSarvamModel("vision", undefined, cfg).model, "sarvam-vision-v1");
   assert.equal(selectSarvamModel("embedding", undefined, cfg).model, "embeddinggemma-2");

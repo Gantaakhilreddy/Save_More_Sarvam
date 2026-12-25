@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmButton } from "@/components/life/confirm-action";
 import { Badge, Button, Empty, Field, Modal, PageHead, Sample, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import { createDocument, deleteDocument, getDocument, saveDocumentOcrText, summarizeDocument } from "@/lib/lifeos/api";
 import { todayKey } from "@/lib/lifeos/logic";
 import { commit, useLife } from "@/lib/lifeos/store";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/documents")({ component: D
 
 function DocumentsPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [note, setNote] = useState("");
   const [tags, setTags] = useState("");
@@ -83,8 +85,8 @@ function DocumentsPage() {
   return (
     <div>
       <PageHead
-        title="Documents"
-        lede="Private document vault with image/PDF previews, expiry tracking, tags, text extraction, and AI summaries."
+        title={t("documents.title")}
+        lede={t("documents.lede")}
       />
       <div className="mb-5 grid gap-3 rounded-2xl bg-card p-4 shadow-card md:grid-cols-2">
         <Field label="Note / extracted text to store"><TextArea value={note} onChange={(e) => setNote(e.target.value)} /></Field>
@@ -183,6 +185,58 @@ function DocumentsPage() {
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f) void runDocumentOcr(f, preview.id);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-paper px-3.5 text-xs font-medium text-ink ring-1 ring-line hover:bg-card">
+              Classify type
+              <input
+                type="file"
+                accept="image/*,application/pdf"
+                className="sr-only"
+                disabled={ocrBusy}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const form = new FormData();
+                  form.append("file", f);
+                  form.append("action", "classify");
+                  setOcrBusy(true);
+                  void fetch("/api/ai/document", { method: "POST", body: form })
+                    .then((r) => r.json() as Promise<{ ok?: boolean; classification?: string; error?: string }>)
+                    .then((d) => {
+                      if (!d.ok) toast.error(d.error || "We couldn't process this document. Please try again.");
+                      else toast.success("Document classified — review output in preview.");
+                    })
+                    .catch(() => toast.error("We couldn't process this document. Please try again."))
+                    .finally(() => setOcrBusy(false));
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-paper px-3.5 text-xs font-medium text-ink ring-1 ring-line hover:bg-card">
+              Split pages
+              <input
+                type="file"
+                accept="application/pdf"
+                className="sr-only"
+                disabled={ocrBusy}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const form = new FormData();
+                  form.append("file", f);
+                  form.append("action", "split");
+                  setOcrBusy(true);
+                  void fetch("/api/ai/document", { method: "POST", body: form })
+                    .then((r) => r.json() as Promise<{ ok?: boolean; split?: string; error?: string }>)
+                    .then((d) => {
+                      if (!d.ok) toast.error(d.error || "We couldn't process this document. Please try again.");
+                      else toast.success("Document split ranges ready for review.");
+                    })
+                    .catch(() => toast.error("We couldn't process this document. Please try again."))
+                    .finally(() => setOcrBusy(false));
                   e.target.value = "";
                 }}
               />

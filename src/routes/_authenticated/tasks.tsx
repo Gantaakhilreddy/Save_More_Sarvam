@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpDown, Check, Filter, Plus, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge, Button, DoneCheck, Empty, Field, Modal, PageHead, Priority, Sample, Select, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import { ConfirmAction } from "@/components/life/confirm-action";
 import { Collapse } from "@/components/life/collapse";
 import { createSubtask, createTask, deleteSubtask, deleteTask, setTaskStatus, toggleSubtask, updateTask } from "@/lib/lifeos/api";
@@ -22,6 +23,7 @@ type SortMode = "default" | "priority" | "due" | "updated" | "title";
 
 function TasksPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const [view, setView] = useState<"list" | "board" | "calendar">("list");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
@@ -276,17 +278,17 @@ function TasksPage() {
   return (
     <div>
       <PageHead
-        title="Tasks"
-        lede="Organize your work by status, priority, due date, or category."
+        title={t("tasks.title")}
+        lede={t("tasks.lede")}
         action={
           <>
             <Button intent="quiet" aria-expanded={showFilters} aria-controls="task-filters" onClick={() => setShowFilters((v) => !v)}>
               <Filter className="size-4" />
-              {showFilters ? "Hide filters" : "Filters"}
+              {t("common.filter")}
             </Button>
             <Button intent="primary" onClick={() => { setEditing(null); setForm(EMPTY); setOpen(true); }}>
               <Plus className="size-4" />
-              New task
+              {t("tasks.newTask")}
             </Button>
           </>
         }

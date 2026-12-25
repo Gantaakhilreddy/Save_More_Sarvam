@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmButton } from "@/components/life/confirm-action";
 import { Badge, Button, Empty, Field, Modal, PageHead, Sample, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import { createMemory, deleteMemory, restoreMemory, setMemoryArchive, summarizeMemory, trashMemory, updateMemory } from "@/lib/lifeos/api";
 import { commit, useLife } from "@/lib/lifeos/store";
 import type { Memory } from "@/lib/lifeos/types";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/memory")({ component: Memo
 
 function MemoryPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [folder, setFolder] = useState("All");
   const [scope, setScope] = useState<"active" | "archived" | "trash">("active");
@@ -41,9 +43,9 @@ function MemoryPage() {
   return (
     <div>
       <PageHead
-        title="Memory"
-        lede="Your private knowledge vault with folders, tags, archive, trash recovery, and smart summaries."
-        action={<Button intent="primary" onClick={() => { setEditing(null); setForm({ title: "", body: "", folder: "Inbox", tags: "", pinned: false }); setOpen(true); }}>New note</Button>}
+        title={t("memory.title")}
+        lede={t("memory.lede")}
+        action={<Button intent="primary" onClick={() => { setEditing(null); setForm({ title: "", body: "", folder: "Inbox", tags: "", pinned: false }); setOpen(true); }}>{t("memory.newNote")}</Button>}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">

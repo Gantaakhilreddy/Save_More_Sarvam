@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { EmailDraftCard } from "@/components/life/email-draft-card";
 import { Badge, Button, Card, Empty, Field, Modal, PageHead, Sample, Select, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import {
   createAutomation,
   createContact,
@@ -35,6 +36,7 @@ const EMPTY_CONTACT = { name: "", email: "", role: "", relationship: "", preferr
 
 function AutomationsPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const refresh = useLife((s) => s.refresh);
   const [tab, setTab] = useState<"emails" | "contacts" | "rules">("emails");
   const [composeOpen, setComposeOpen] = useState(false);
@@ -106,8 +108,8 @@ function AutomationsPage() {
   return (
     <div>
       <PageHead
-        title="Automations"
-        lede="Automated email drafting, your Contact Book for smart address/tone resolution, and scheduled checks."
+        title={t("automations.title")}
+        lede={t("automations.lede")}
         action={
           <>
             <Button intent="quiet" onClick={() => void commit(() => runAutomations({ data: { force: true } }), "Checked automations")}>

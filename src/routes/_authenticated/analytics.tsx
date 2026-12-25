@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BarChart3, CheckCircle2, Flame, Target, Wallet } from "lucide-react";
 import { useMemo } from "react";
 import { Badge, Card, PageHead } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import { buildProactiveInsights, computePersonalAnalytics } from "@/lib/lifeos/analytics";
 import { computeFinancialSummary } from "@/lib/lifeos/finance";
 import { formatMoney, monthKey, todayKey } from "@/lib/lifeos/logic";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/_authenticated/analytics")({ component: A
 
 function AnalyticsPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const data = useMemo(() => {
     if (!ws) return null;
     const tz = ws.profile.timezone;
@@ -54,8 +56,8 @@ function AnalyticsPage() {
   return (
     <div>
       <PageHead
-        title="Analytics"
-        lede="Transparent metrics computed directly from your LifeOS records. No guesswork, no fabricated stats."
+        title={t("analytics.title")}
+        lede={t("analytics.lede")}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

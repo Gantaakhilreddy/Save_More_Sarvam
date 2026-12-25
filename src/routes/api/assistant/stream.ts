@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/assistant/stream")({
           userId = session.user.id;
         }
 
-        let payload: { text?: string; conversationId?: number | null; attachment?: AssistantAttachmentInput | null };
+        let payload: { text?: string; conversationId?: number | null; responseLanguage?: string; attachment?: AssistantAttachmentInput | null };
         try {
           payload = (await request.json()) as typeof payload;
         } catch {
@@ -52,6 +52,7 @@ export const Route = createFileRoute("/api/assistant/stream")({
                 {
                   text: typeof payload.text === "string" ? payload.text : "",
                   conversationId: typeof payload.conversationId === "number" ? payload.conversationId : null,
+                  responseLanguage: typeof payload.responseLanguage === "string" ? payload.responseLanguage : "auto",
                   attachment: payload.attachment ?? null,
                   ip,
                 },

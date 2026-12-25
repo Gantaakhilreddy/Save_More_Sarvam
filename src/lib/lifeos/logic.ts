@@ -1,15 +1,7 @@
-export const CURRENCIES = ["USD", "EUR", "GBP", "INR", "CAD", "AUD", "JPY", "SGD", "AED"] as const;
-export const LOCALES = [
-  { id: "en", label: "English" },
-  { id: "es", label: "Español" },
-  { id: "fr", label: "Français" },
-  { id: "de", label: "Deutsch" },
-  { id: "pt", label: "Português" },
-  { id: "hi", label: "हिन्दी" },
-  { id: "ar", label: "العربية" },
-  { id: "ja", label: "日本語" },
-  { id: "zh", label: "中文" },
-] as const;
+import { SUPPORTED_LANGUAGES } from "./i18n.ts";
+
+export const CURRENCIES = ["INR", "USD", "EUR", "GBP", "CAD", "AUD", "JPY", "SGD", "AED"] as const;
+export const LOCALES = SUPPORTED_LANGUAGES.map((l) => ({ id: l.code, label: l.label }));
 
 export const FOCUS_AREAS = ["Work", "Study", "Health", "Money", "Home", "Family", "Travel", "Goals"] as const;
 
@@ -31,7 +23,10 @@ export function clip(value: unknown, max: number): string {
 }
 
 export function toMinor(amount: string, currency: string): number | null {
-  const cleaned = amount.replace(/,/g, "").trim();
+  const cleaned = String(amount ?? "")
+    .replace(/[₹$€£¥,\s]/g, "")
+    .replace(/^\+/, "")
+    .trim();
   if (!cleaned) return null;
   const n = Number(cleaned);
   if (!Number.isFinite(n) || n < 0 || n > 1_000_000_000) return null;

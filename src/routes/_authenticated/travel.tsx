@@ -3,6 +3,7 @@ import { ConfirmButton } from "@/components/life/confirm-action";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { Badge, Button, DoneCheck, Field, PageHead, Sample, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import { createTrip, createTripItem, deleteTrip, deleteTripItem, toggleTripItem, updateTrip } from "@/lib/lifeos/api";
 import { formatMoney } from "@/lib/lifeos/logic";
 import { commit, useLife } from "@/lib/lifeos/store";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/travel")({ component: Trav
 
 function TravelPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const [form, setForm] = useState({ title: "", destination: "", startsOn: "", endsOn: "", budget: "", notes: "" });
   const [openId, setOpenId] = useState<number | null>(null);
   const [item, setItem] = useState({ title: "", kind: "packing" });
@@ -23,7 +25,7 @@ function TravelPage() {
 
   return (
     <div>
-      <PageHead title="Travel" lede="Plans and packing lists. LifeOS does not book flights, hotels, or anything else." />
+      <PageHead title={t("travel.title")} lede={t("travel.lede")} />
       <form
         className="grid gap-3 rounded-2xl bg-card p-5 shadow-card md:grid-cols-2"
         onSubmit={(e) => {

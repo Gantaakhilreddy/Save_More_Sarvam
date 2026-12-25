@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-25 — Complete Sarvam AI Ecosystem Gateway & Developer Telemetry
+- Upgraded centralized gateway (`src/lib/lifeos/sarvam.server.ts`) with verified official endpoints, explicit timeouts, and zero-PII telemetry sink: Sarvam **Prism** (`/v2/systemone`), **Dictate** (`/v2/dictate`), **Document AI** (`parse`/`extract`/`classify`/`split`), **Voice Agents / Samvaad** (`/outbounds`, explicit confirmation + `SARVAM_VOICE_AGENTS_API_KEY`), and **Content Studio** (Bulbul v4 Flash narration + `/dubbing/jobs`).
+- Added routes: `/api/ai/decide`, `/api/ai/dictate`, `/api/ai/document`, `/api/ai/voice-agent`, `/api/ai/content-studio`.
+- Added migration `0009_sarvam_ecosystem.sql` (`ai_telemetry`, `ai_workflows`, `content_audio_jobs`).
+- Added developer/admin-only **AI Usage & Cost Dashboard** inside `/admin` (strictly server-gated by `is_admin`).
+- Added reusable `AudioPlayerControls` (Play/Pause/Resume/Stop), `DictateButton` (confirmation flow), and `ReceiptScanButton` (preview-only extraction) wired into Home, Money, and Documents.
+- Documented Cowork's web-only workspace status honestly and implemented LifeOS-native `ai_workflows` storage instead of inventing endpoints.
+
 ## 2026-12-25 — Low-Cost Sarvam AI Routing, Cost Governance & UI Privacy Scrub
 - Added centralized `src/lib/lifeos/ai-config.server.ts` with exact low-cost defaults: `sarvam-105b-conversations` (chat/briefings/financial explanations/voice replies), `sarvam-105b` low reasoning (complex multi-step), `glm5.3-flash` (classification/short summaries), `deepseekv4.1-flash-1017` (long docs only), `saaras:v4` (STT), `bulbul:v4-flash` (TTS), `sarvam-vision-v1` (Vision), `embeddinggemma-2` (semantic embeddings), `mayura:v1` (conversational/code-mixed translation), `sarvam-translate:v1` (formal translation).
 - Added blocklist rejecting deprecated/expensive models (`sarvam-m`, `sarvam-30b`, `glm-5.3`, `deepseek-pro`, `kimi-pro`, non-Sarvam prefixes) and low-cost-only fallback chains.

@@ -4,6 +4,7 @@ import { Check, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, DoneCheck, Field, PageHead, Sample, TextArea, TextInput } from "@/components/life/ui";
+import { useI18n } from "@/components/life/i18n-provider";
 import { createGoal, createHabit, deleteGoal, deleteHabit, deleteMilestone, draftRoadmap, saveRoadmap, toggleHabit, toggleMilestone, updateGoal } from "@/lib/lifeos/api";
 import { habitStreak, todayKey } from "@/lib/lifeos/logic";
 import { commit, useLife } from "@/lib/lifeos/store";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/goals")({ component: Goals
 
 function GoalsPage() {
   const ws = useLife((s) => s.ws);
+  const { t } = useI18n();
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
   const [deadline, setDeadline] = useState("");
@@ -29,7 +31,7 @@ function GoalsPage() {
 
   return (
     <div>
-      <PageHead title="Goals" lede="Milestones and habits you set. A roadmap is a draft until you save it." />
+      <PageHead title={t("goals.title")} lede={t("goals.lede")} />
       <form
         className="grid gap-3 rounded-2xl bg-card p-5 shadow-card"
         onSubmit={(e) => {

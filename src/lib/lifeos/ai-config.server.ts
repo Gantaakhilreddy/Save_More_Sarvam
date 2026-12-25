@@ -21,7 +21,9 @@ export type SarvamTaskKind =
   | "intent"
   | "short_summary"
   | "long_document"
+  | "prism_decision"
   | "stt"
+  | "dictate"
   | "tts"
   | "vision"
   | "embedding"
@@ -31,8 +33,10 @@ export type SarvamModelKey =
   | "chat"
   | "reasoning"
   | "classify"
+  | "prism"
   | "longDoc"
   | "stt"
+  | "dictate"
   | "tts"
   | "vision"
   | "embedding"
@@ -41,13 +45,15 @@ export type SarvamModelKey =
 
 export type TranslateStyle = "conversational" | "formal";
 
-/** Exact low-cost Sarvam AI defaults mandated for LifeOS. */
+/** Exact low-cost Sarvam AI defaults verified against https://docs.sarvam.ai. */
 export const DEFAULT_SARVAM_MODELS: Record<SarvamModelKey, string> = {
   chat: "sarvam-105b-conversations",
   reasoning: "sarvam-105b",
   classify: "glm5.3-flash",
+  prism: "sarvam-prism",
   longDoc: "deepseekv4.1-flash-1017",
   stt: "saaras:v4",
+  dictate: "saaras:v4", // configurable via SARVAM_DICTATE_MODEL when pinned Dictate version differs
   tts: "bulbul:v4-flash",
   vision: "sarvam-vision-v1",
   embedding: "embeddinggemma-2",
@@ -77,15 +83,19 @@ export const APPROVED_LOW_COST_MODELS = new Set<string>(Object.values(DEFAULT_SA
 
 /** Friendly public messages — zero internal model IDs, env vars, or provider errors. */
 export const PUBLIC_AI_MESSAGES = {
-  unavailable: "The assistant is temporarily unavailable. Please try again shortly.",
-  busy: "The assistant is busy right now. Please wait a moment and try again.",
+  unavailable: "Sorry, I'm temporarily unavailable. Please try again later.",
+  busy: "Sorry, I'm temporarily unavailable. Please try again later.",
   dailyLimit: "You've reached today's assistant usage limit. It resets tomorrow.",
   monthlyLimit: "You've reached this month's assistant usage budget. Please review your plan settings.",
-  sttUnavailable: "Voice transcription is temporarily unavailable. Please type your message or try again shortly.",
-  ttsUnavailable: "Voice playback is temporarily unavailable right now.",
-  translateUnavailable: "Translation is temporarily unavailable right now.",
-  visionUnavailable: "Document text extraction is temporarily unavailable right now.",
+  sttUnavailable: "Voice processing is currently unavailable. Please try again.",
+  dictateUnavailable: "Voice processing is currently unavailable. Please try again.",
+  ttsUnavailable: "Voice processing is currently unavailable. Please try again.",
+  translateUnavailable: "Translation is currently unavailable. Please try again.",
+  visionUnavailable: "We couldn't process this document. Please try again.",
   embeddingUnavailable: "Semantic search is temporarily unavailable right now.",
+  decisionUnavailable: "Sorry, I'm temporarily unavailable. Please try again later.",
+  voiceAgentUnavailable: "Voice calling is currently unavailable. Please try again later.",
+  dubbingUnavailable: "Audio generation is currently unavailable. Please try again later.",
 } as const;
 
 export type AiRuntimeConfig = {
@@ -144,8 +154,10 @@ export function getAiConfig(): AiRuntimeConfig {
       chat: safeModelOverride("SARVAM_CHAT_MODEL", DEFAULT_SARVAM_MODELS.chat),
       reasoning: safeModelOverride("SARVAM_REASONING_MODEL", DEFAULT_SARVAM_MODELS.reasoning),
       classify: safeModelOverride("SARVAM_CLASSIFY_MODEL", DEFAULT_SARVAM_MODELS.classify),
+      prism: safeModelOverride("SARVAM_PRISM_MODEL", DEFAULT_SARVAM_MODELS.prism),
       longDoc: safeModelOverride("SARVAM_LONG_DOC_MODEL", DEFAULT_SARVAM_MODELS.longDoc),
       stt: safeModelOverride("SARVAM_STT_MODEL", DEFAULT_SARVAM_MODELS.stt),
+      dictate: safeModelOverride("SARVAM_DICTATE_MODEL", DEFAULT_SARVAM_MODELS.dictate),
       tts: safeModelOverride("SARVAM_TTS_MODEL", DEFAULT_SARVAM_MODELS.tts),
       vision: safeModelOverride("SARVAM_VISION_MODEL", DEFAULT_SARVAM_MODELS.vision),
       embedding: safeModelOverride("SARVAM_EMBEDDING_MODEL", DEFAULT_SARVAM_MODELS.embedding),
@@ -161,16 +173,16 @@ export function getAiConfig(): AiRuntimeConfig {
     maxInputTokens: envInt("AI_MAX_INPUT_TOKENS", 6000, 512, 32000),
     maxOutputTokens: {
       chat: envInt("AI_MAX_OUTPUT_TOKENS_CHAT", 768, 128, 4096),
-      reasoning: envInt("AI_MAX_OUTPUT_TOKENS_REASONING", 1024, 256, 4096),
-      classify: envInt("AI_MAX_OUTPUT_TOKENS_CLASSIFY", 384, 64, 1536),
-      longDoc: envInt("AI_MAX_OUTPUT_TOKENS_LONG_DOC", 900, 256, 4096),
+      reasoning: envInt("AI_MAX_OUTPUT_TOKENS_REASONING", 2048, 256, 4096),
+      classify: envInt("AI_MAX_OUTPUT_TOKENS_CLASSIFY", 1024, 128, 2048),
+      longDoc: envInt("AI_MAX_OUTPUT_TOKENS_LONG_DOC", 1536, 256, 4096),
     },
     longDocThresholdChars: envInt("AI_LONG_DOC_THRESHOLD_CHARS", 10_000, 2000, 100_000),
     retryLimit: envInt("AI_RETRY_LIMIT", 1, 0, 3),
     retryBackoffMs: envInt("AI_RETRY_BACKOFF_MS", 400, 100, 2000),
     dailyBudgetMicros: Math.round(dailyBudgetInr * 1_000_000),
     monthlyBudgetMicros: Math.round(monthlyBudgetInr * 1_000_000),
-    ttsSpeaker: process.env.SARVAM_TTS_SPEAKER?.trim() || "shubh",
+    ttsSpeaker: process.env.SARVAM_TTS_SPEAKER?.trim() || "shubh_en_narration",
     translateMaxChars: {
       conversational: 1000, // mayura:v1 limit
       formal: 2000, // sarvam-translate:v1 limit
@@ -206,6 +218,7 @@ export function selectSarvamModel(
     case "briefing":
     case "financial_explanation":
     case "voice_reply":
+    case "short_summary":
       return { model: cfg.models.chat, task, maxOutputTokens: cfg.maxOutputTokens.chat };
     case "complex_reasoning":
     case "multi_step_analysis":
@@ -218,17 +231,20 @@ export function selectSarvamModel(
       };
     case "classification":
     case "intent":
-    case "short_summary":
       return { model: cfg.models.classify, task, maxOutputTokens: cfg.maxOutputTokens.classify };
     case "long_document": {
       const chars = opts?.contentChars ?? 0;
       if (chars >= cfg.longDocThresholdChars) {
         return { model: cfg.models.longDoc, task, maxOutputTokens: cfg.maxOutputTokens.longDoc };
       }
-      return { model: cfg.models.classify, task: "short_summary", maxOutputTokens: cfg.maxOutputTokens.classify };
+      return { model: cfg.models.chat, task: "short_summary", maxOutputTokens: cfg.maxOutputTokens.chat };
     }
+    case "prism_decision":
+      return { model: cfg.models.prism, task, maxOutputTokens: 0 };
     case "stt":
       return { model: cfg.models.stt, task, maxOutputTokens: 0 };
+    case "dictate":
+      return { model: cfg.models.dictate, task, maxOutputTokens: 0 };
     case "tts":
       return { model: cfg.models.tts, task, maxOutputTokens: 0, maxInputChars: 1500 };
     case "vision":
@@ -301,6 +317,7 @@ export function getFallbackModels(primaryModel: string, cfg: AiRuntimeConfig = g
 const ESTIMATED_MICROS_PER_1K_TOKENS: Record<string, { input: number; output: number }> = {
   "sarvam-105b-conversations": { input: 20_000, output: 60_000 }, // ₹0.02 / ₹0.06 per 1k tokens
   "sarvam-105b": { input: 50_000, output: 150_000 },
+  "sarvam-prism": { input: 4_000, output: 0 }, // Verified from docs.sarvam.ai: ₹4 / 1M input tokens, ₹0 output
   "glm5.3-flash": { input: 10_000, output: 30_000 },
   "deepseekv4.1-flash-1017": { input: 15_000, output: 45_000 },
   "embeddinggemma-2": { input: 5_000, output: 0 },

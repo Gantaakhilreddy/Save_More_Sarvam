@@ -30,11 +30,16 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/tasks'
 import { Route as AuthenticatedTravelRouteImport } from './routes/_authenticated/travel'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiAiContentStudioRouteImport } from './routes/api/ai/content-studio'
+import { Route as ApiAiDecideRouteImport } from './routes/api/ai/decide'
+import { Route as ApiAiDictateRouteImport } from './routes/api/ai/dictate'
+import { Route as ApiAiDocumentRouteImport } from './routes/api/ai/document'
 import { Route as ApiAiEmbeddingsRouteImport } from './routes/api/ai/embeddings'
 import { Route as ApiAiSpeakRouteImport } from './routes/api/ai/speak'
 import { Route as ApiAiTranscribeRouteImport } from './routes/api/ai/transcribe'
 import { Route as ApiAiTranslateRouteImport } from './routes/api/ai/translate'
 import { Route as ApiAiVisionRouteImport } from './routes/api/ai/vision'
+import { Route as ApiAiVoiceAgentRouteImport } from './routes/api/ai/voice-agent'
 import { Route as ApiAssistantStreamRouteImport } from './routes/api/assistant/stream'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiCronAutomationsRouteImport } from './routes/api/cron/automations'
@@ -144,6 +149,26 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiContentStudioRoute = ApiAiContentStudioRouteImport.update({
+  id: '/api/ai/content-studio',
+  path: '/api/ai/content-studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiDecideRoute = ApiAiDecideRouteImport.update({
+  id: '/api/ai/decide',
+  path: '/api/ai/decide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiDictateRoute = ApiAiDictateRouteImport.update({
+  id: '/api/ai/dictate',
+  path: '/api/ai/dictate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiDocumentRoute = ApiAiDocumentRouteImport.update({
+  id: '/api/ai/document',
+  path: '/api/ai/document',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAiEmbeddingsRoute = ApiAiEmbeddingsRouteImport.update({
   id: '/api/ai/embeddings',
   path: '/api/ai/embeddings',
@@ -167,6 +192,11 @@ const ApiAiTranslateRoute = ApiAiTranslateRouteImport.update({
 const ApiAiVisionRoute = ApiAiVisionRouteImport.update({
   id: '/api/ai/vision',
   path: '/api/ai/vision',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiVoiceAgentRoute = ApiAiVoiceAgentRouteImport.update({
+  id: '/api/ai/voice-agent',
+  path: '/api/ai/voice-agent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAssistantStreamRoute = ApiAssistantStreamRouteImport.update({
@@ -206,11 +236,16 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof AuthenticatedTasksRoute
   '/travel': typeof AuthenticatedTravelRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/ai/content-studio': typeof ApiAiContentStudioRoute
+  '/api/ai/decide': typeof ApiAiDecideRoute
+  '/api/ai/dictate': typeof ApiAiDictateRoute
+  '/api/ai/document': typeof ApiAiDocumentRoute
   '/api/ai/embeddings': typeof ApiAiEmbeddingsRoute
   '/api/ai/speak': typeof ApiAiSpeakRoute
   '/api/ai/transcribe': typeof ApiAiTranscribeRoute
   '/api/ai/translate': typeof ApiAiTranslateRoute
   '/api/ai/vision': typeof ApiAiVisionRoute
+  '/api/ai/voice-agent': typeof ApiAiVoiceAgentRoute
   '/api/assistant/stream': typeof ApiAssistantStreamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/automations': typeof ApiCronAutomationsRoute
@@ -236,11 +271,16 @@ export interface FileRoutesByTo {
   '/tasks': typeof AuthenticatedTasksRoute
   '/travel': typeof AuthenticatedTravelRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/ai/content-studio': typeof ApiAiContentStudioRoute
+  '/api/ai/decide': typeof ApiAiDecideRoute
+  '/api/ai/dictate': typeof ApiAiDictateRoute
+  '/api/ai/document': typeof ApiAiDocumentRoute
   '/api/ai/embeddings': typeof ApiAiEmbeddingsRoute
   '/api/ai/speak': typeof ApiAiSpeakRoute
   '/api/ai/transcribe': typeof ApiAiTranscribeRoute
   '/api/ai/translate': typeof ApiAiTranslateRoute
   '/api/ai/vision': typeof ApiAiVisionRoute
+  '/api/ai/voice-agent': typeof ApiAiVoiceAgentRoute
   '/api/assistant/stream': typeof ApiAssistantStreamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/automations': typeof ApiCronAutomationsRoute
@@ -268,11 +308,16 @@ export interface FileRoutesById {
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/_authenticated/travel': typeof AuthenticatedTravelRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/ai/content-studio': typeof ApiAiContentStudioRoute
+  '/api/ai/decide': typeof ApiAiDecideRoute
+  '/api/ai/dictate': typeof ApiAiDictateRoute
+  '/api/ai/document': typeof ApiAiDocumentRoute
   '/api/ai/embeddings': typeof ApiAiEmbeddingsRoute
   '/api/ai/speak': typeof ApiAiSpeakRoute
   '/api/ai/transcribe': typeof ApiAiTranscribeRoute
   '/api/ai/translate': typeof ApiAiTranslateRoute
   '/api/ai/vision': typeof ApiAiVisionRoute
+  '/api/ai/voice-agent': typeof ApiAiVoiceAgentRoute
   '/api/assistant/stream': typeof ApiAssistantStreamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/automations': typeof ApiCronAutomationsRoute
@@ -300,11 +345,16 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/travel'
     | '/api/health'
+    | '/api/ai/content-studio'
+    | '/api/ai/decide'
+    | '/api/ai/dictate'
+    | '/api/ai/document'
     | '/api/ai/embeddings'
     | '/api/ai/speak'
     | '/api/ai/transcribe'
     | '/api/ai/translate'
     | '/api/ai/vision'
+    | '/api/ai/voice-agent'
     | '/api/assistant/stream'
     | '/api/auth/$'
     | '/api/cron/automations'
@@ -330,11 +380,16 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/travel'
     | '/api/health'
+    | '/api/ai/content-studio'
+    | '/api/ai/decide'
+    | '/api/ai/dictate'
+    | '/api/ai/document'
     | '/api/ai/embeddings'
     | '/api/ai/speak'
     | '/api/ai/transcribe'
     | '/api/ai/translate'
     | '/api/ai/vision'
+    | '/api/ai/voice-agent'
     | '/api/assistant/stream'
     | '/api/auth/$'
     | '/api/cron/automations'
@@ -361,11 +416,16 @@ export interface FileRouteTypes {
     | '/_authenticated/tasks'
     | '/_authenticated/travel'
     | '/api/health'
+    | '/api/ai/content-studio'
+    | '/api/ai/decide'
+    | '/api/ai/dictate'
+    | '/api/ai/document'
     | '/api/ai/embeddings'
     | '/api/ai/speak'
     | '/api/ai/transcribe'
     | '/api/ai/translate'
     | '/api/ai/vision'
+    | '/api/ai/voice-agent'
     | '/api/assistant/stream'
     | '/api/auth/$'
     | '/api/cron/automations'
@@ -377,11 +437,16 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiAiContentStudioRoute: typeof ApiAiContentStudioRoute
+  ApiAiDecideRoute: typeof ApiAiDecideRoute
+  ApiAiDictateRoute: typeof ApiAiDictateRoute
+  ApiAiDocumentRoute: typeof ApiAiDocumentRoute
   ApiAiEmbeddingsRoute: typeof ApiAiEmbeddingsRoute
   ApiAiSpeakRoute: typeof ApiAiSpeakRoute
   ApiAiTranscribeRoute: typeof ApiAiTranscribeRoute
   ApiAiTranslateRoute: typeof ApiAiTranslateRoute
   ApiAiVisionRoute: typeof ApiAiVisionRoute
+  ApiAiVoiceAgentRoute: typeof ApiAiVoiceAgentRoute
   ApiAssistantStreamRoute: typeof ApiAssistantStreamRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiCronAutomationsRoute: typeof ApiCronAutomationsRoute
@@ -536,6 +601,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai/content-studio': {
+      id: '/api/ai/content-studio'
+      path: '/api/ai/content-studio'
+      fullPath: '/api/ai/content-studio'
+      preLoaderRoute: typeof ApiAiContentStudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/decide': {
+      id: '/api/ai/decide'
+      path: '/api/ai/decide'
+      fullPath: '/api/ai/decide'
+      preLoaderRoute: typeof ApiAiDecideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/dictate': {
+      id: '/api/ai/dictate'
+      path: '/api/ai/dictate'
+      fullPath: '/api/ai/dictate'
+      preLoaderRoute: typeof ApiAiDictateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/document': {
+      id: '/api/ai/document'
+      path: '/api/ai/document'
+      fullPath: '/api/ai/document'
+      preLoaderRoute: typeof ApiAiDocumentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/ai/embeddings': {
       id: '/api/ai/embeddings'
       path: '/api/ai/embeddings'
@@ -569,6 +662,13 @@ declare module '@tanstack/react-router' {
       path: '/api/ai/vision'
       fullPath: '/api/ai/vision'
       preLoaderRoute: typeof ApiAiVisionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/voice-agent': {
+      id: '/api/ai/voice-agent'
+      path: '/api/ai/voice-agent'
+      fullPath: '/api/ai/voice-agent'
+      preLoaderRoute: typeof ApiAiVoiceAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/assistant/stream': {
@@ -643,11 +743,16 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiAiContentStudioRoute: ApiAiContentStudioRoute,
+  ApiAiDecideRoute: ApiAiDecideRoute,
+  ApiAiDictateRoute: ApiAiDictateRoute,
+  ApiAiDocumentRoute: ApiAiDocumentRoute,
   ApiAiEmbeddingsRoute: ApiAiEmbeddingsRoute,
   ApiAiSpeakRoute: ApiAiSpeakRoute,
   ApiAiTranscribeRoute: ApiAiTranscribeRoute,
   ApiAiTranslateRoute: ApiAiTranslateRoute,
   ApiAiVisionRoute: ApiAiVisionRoute,
+  ApiAiVoiceAgentRoute: ApiAiVoiceAgentRoute,
   ApiAssistantStreamRoute: ApiAssistantStreamRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiCronAutomationsRoute: ApiCronAutomationsRoute,
