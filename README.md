@@ -27,7 +27,7 @@ LifeOS unifies your day, tasks, projects, calendar, memory, documents, automated
 
 ---
 
-## AI Bill Scanning & Natural-Language Auto-Amount Detection
+## AI Bill Scanning & Natural-Language Auto-Amount Detection.
 
 Both the **AI Assistant** and the **Money → Scan Bill / Camera** modal share the same persistent backend pipeline (`bill_extractions`, `documents`, `transactions`):
 
