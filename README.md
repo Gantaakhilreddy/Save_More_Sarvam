@@ -27,6 +27,7 @@ LifeOS unifies your day, tasks, projects, calendar, memory, documents, automated
 
 ---
 
+<<<<<<< HEAD
 ## AI Studio: Voice Agents, Content Studio & Cowork
 
 LifeOS now includes three dedicated **AI Studio** workspaces in the main navigation:
@@ -54,6 +55,9 @@ Autonomous multi-step AI workflow agents that plan and execute real LifeOS actio
 ---
 
 ## AI Bill Scanning & Natural-Language Auto-Amount Detection
+=======
+## AI Bill Scanning & Natural-Language Auto-Amount Detection.
+>>>>>>> 6454dbdc892b6942699845701c6dc59c92e71fb6
 
 Both the **AI Assistant** and the **Money → Scan Bill / Camera** modal share the same persistent backend pipeline (`bill_extractions`, `documents`, `transactions`):
 
