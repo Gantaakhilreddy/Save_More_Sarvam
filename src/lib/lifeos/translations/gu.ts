@@ -50,7 +50,11 @@ export const gu: TranslationDict = {
 
   "nav.section.workspace": "વર્કસ્પેસ",
   "nav.section.lifeAreas": "જીવન ક્ષેત્રો",
+  "nav.section.aiStudio": "AI સ્ટુડિયો",
   "nav.section.preferences": "પસંદગીઓ",
+  "nav.voiceAgents": "વૉઇસ એજન્ટ્સ",
+  "nav.contentStudio": "કન્ટેન્ટ સ્ટુડિયો",
+  "nav.cowork": "કોવર્ક એજન્ટ્સ",
   "nav.home": "હોમ",
   "nav.assistant": "સહાયક",
   "nav.day": "મારો દિવસ",

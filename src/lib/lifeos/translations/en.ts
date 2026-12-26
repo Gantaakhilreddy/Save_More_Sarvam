@@ -54,7 +54,11 @@ export const en = {
   // Nav & sections
   "nav.section.workspace": "Workspace",
   "nav.section.lifeAreas": "Life areas",
+  "nav.section.aiStudio": "AI Studio",
   "nav.section.preferences": "Preferences",
+  "nav.voiceAgents": "Voice Agents",
+  "nav.contentStudio": "Content Studio",
+  "nav.cowork": "Cowork",
   "nav.home": "Home",
   "nav.assistant": "Assistant",
   "nav.day": "My Day",

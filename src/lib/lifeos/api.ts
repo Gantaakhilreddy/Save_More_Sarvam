@@ -14,6 +14,120 @@ function bool(v: unknown): boolean {
   return v === true;
 }
 
+export const listWorkflows = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { listWorkflowsData } = await import("./studio-agents.server");
+    return listWorkflowsData(context.userId);
+  });
+
+export const planCoworkWorkflow = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { title?: string; goal: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { planCoworkWorkflowData } = await import("./studio-agents.server");
+    return planCoworkWorkflowData(context.userId, data);
+  });
+
+export const approveAndRunWorkflow = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; enabledIds?: string[] }) => input)
+  .handler(async ({ context, data }) => {
+    const { approveAndRunWorkflowData } = await import("./studio-agents.server");
+    return approveAndRunWorkflowData(context.userId, data);
+  });
+
+export const deleteWorkflow = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteWorkflowData } = await import("./studio-agents.server");
+    return deleteWorkflowData(context.userId, data.id);
+  });
+
+export const listVoiceAgents = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { listVoiceAgentsData } = await import("./studio-agents.server");
+    return listVoiceAgentsData(context.userId);
+  });
+
+export const createVoiceAgent = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (input: {
+      name: string;
+      description?: string;
+      languageCode?: string;
+      speaker?: string;
+      systemPrompt?: string;
+      externalAppId?: string;
+      capabilities?: string[];
+    }) => input,
+  )
+  .handler(async ({ context, data }) => {
+    const { createVoiceAgentData } = await import("./studio-agents.server");
+    return createVoiceAgentData(context.userId, data);
+  });
+
+export const toggleVoiceAgentDeploy = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number; deployed: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { toggleVoiceAgentDeployData } = await import("./studio-agents.server");
+    return toggleVoiceAgentDeployData(context.userId, data.id, data.deployed);
+  });
+
+export const deleteVoiceAgent = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteVoiceAgentData } = await import("./studio-agents.server");
+    return deleteVoiceAgentData(context.userId, data.id);
+  });
+
+export const logVoiceAgentTurn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (input: { agentId?: number | null; mode: string; languageCode: string; transcript: string; reply: string; status: string }) =>
+      input,
+  )
+  .handler(async ({ context, data }) => {
+    const { logVoiceAgentTurnData } = await import("./studio-agents.server");
+    return logVoiceAgentTurnData(context.userId, data);
+  });
+
+export const listContentStudio = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { listContentStudioData } = await import("./studio-agents.server");
+    return listContentStudioData(context.userId);
+  });
+
+export const generateStudioScript = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { title: string; sourceText: string; targetLanguageCode: string; translateOnly?: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { generateStudioScriptData } = await import("./studio-agents.server");
+    return generateStudioScriptData(context.userId, data);
+  });
+
+export const saveVoiceProfile = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { name: string; languageCode: string; speaker: string; notes?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { saveVoiceProfileData } = await import("./studio-agents.server");
+    return saveVoiceProfileData(context.userId, data);
+  });
+
+export const deleteStudioProject = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteStudioProjectData } = await import("./studio-agents.server");
+    return deleteStudioProjectData(context.userId, data.id);
+  });
+
 export const listPlans = createServerFn({ method: "GET" }).handler(async () => {
   const { listPlansPublic } = await import("./data.server");
   return listPlansPublic();

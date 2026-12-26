@@ -27,6 +27,32 @@ LifeOS unifies your day, tasks, projects, calendar, memory, documents, automated
 
 ---
 
+## AI Studio: Voice Agents, Content Studio & Cowork
+
+LifeOS now includes three dedicated **AI Studio** workspaces in the main navigation:
+
+### 1. Voice Agents (`/voice-agents`)
+Build, deploy, and test autonomous conversational voice agents across all 10 Indian languages:
+- Configure agent name, persona/instructions, primary language, Bulbul v4 Flash voice speaker, allowed LifeOS capabilities (`tasks`, `calendar`, `money`, `reminders`, `memory`, `email`), and optional external Samvaad App ID.
+- Toggle **Draft / Deployed** status with persistent `voice_agents` and `voice_agent_logs` storage.
+- Built-in **Live Test Console** supporting both text and microphone turns (`Saaras v4` STT → `sarvam-105b` tool calling → `Bulbul v4 Flash` TTS).
+- Outbound phone calling via `POST /api/ai/voice-agent` requires `SARVAM_VOICE_AGENTS_API_KEY` and explicit user authorization confirmation.
+
+### 2. Content Studio (`/content-studio`)
+Multilingual audio generation, scripting, dubbing, and voice persona studio:
+- **Voiceover Audio**: Turn daily briefings, notes, document summaries, or scripts into playable & downloadable WAV audio via `bulbul:v4-flash` (`POST /api/ai/content-studio`) across all 10 Indian languages.
+- **Script & Translate**: Draft spoken-friendly narration scripts with `sarvam-105b-conversations` or translate directly with `mayura:v1` / `sarvam-translate:v1`, then send straight to Voiceover Audio.
+- **Video & Audio Dubbing**: Upload media (up to 20 MB) to submit multilingual dubbing jobs via `/dubbing/jobs` with persistent job history (`content_audio_jobs`). *(Requires an enabled dubbing endpoint on your Sarvam account; unavailable jobs are logged honestly as `error`.)*
+- **Voice Personas & Cloning Profiles**: Save target language persona profiles in `studio_projects`. *(Built-in Bulbul v4 Flash personas work out of the box; custom acoustic voice cloning requires manual enrollment in Sarvam Content Studio.)*
+
+### 3. Cowork (`/cowork`)
+Autonomous multi-step AI workflow agents that plan and execute real LifeOS actions with approval gating:
+- Describe any multi-step goal (e.g., *"Prepare for my monthly budget review and remind me to pay upcoming bills"*).
+- Sarvam 105B decomposes the goal into concrete executable backend tool steps (`create_task`, `create_reminder`, `save_memory`, `create_event`, `draft_email`) saved in `ai_workflows` as `awaiting_approval`.
+- Review, toggle individual steps, and click **Approve & Execute** — real tasks, reminders, events, notes, and email drafts are persisted directly to the database with per-step completion status and audit logging (`ai_audit_logs`).
+
+---
+
 ## AI Bill Scanning & Natural-Language Auto-Amount Detection
 
 Both the **AI Assistant** and the **Money → Scan Bill / Camera** modal share the same persistent backend pipeline (`bill_extractions`, `documents`, `transactions`):
@@ -107,6 +133,7 @@ All AI calls pass through a centralized server-side gateway (`src/lib/lifeos/sar
   - `0008_money_complete.sql` — Complete Money ledger, budgets, goals & audit logs
   - `0009_sarvam_ecosystem.sql` — Sarvam ecosystem tables
   - `0010_bill_understanding.sql` — Bill extractions & merchant category memory
+  - `0011_agents_studio_cowork.sql` — Voice agents, call/turn logs, Content Studio projects & voice profiles
 
 ---
 ## Images

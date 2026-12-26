@@ -50,7 +50,11 @@ export const kn: TranslationDict = {
 
   "nav.section.workspace": "ಕಾರ್ಯಸ್ಥಳ",
   "nav.section.lifeAreas": "ಜೀವನ ಕ್ಷೇತ್ರಗಳು",
+  "nav.section.aiStudio": "AI ಸ್ಟುಡಿಯೋ",
   "nav.section.preferences": "ಆದ್ಯತೆಗಳು",
+  "nav.voiceAgents": "ಧ್ವನಿ ಏಜೆಂಟ್‌ಗಳು",
+  "nav.contentStudio": "ಕಂಟೆಂಟ್ ಸ್ಟುಡಿಯೋ",
+  "nav.cowork": "ಕೋವರ್ಕ್ ಏಜೆಂಟ್‌ಗಳು",
   "nav.home": "ಮುಖಪುಟ",
   "nav.assistant": "ಸಹಾಯಕ",
   "nav.day": "ನನ್ನ ದಿನ",

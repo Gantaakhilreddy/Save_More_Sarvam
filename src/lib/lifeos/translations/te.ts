@@ -50,7 +50,11 @@ export const te: TranslationDict = {
 
   "nav.section.workspace": "వర్క్‌స్పేస్",
   "nav.section.lifeAreas": "జీవన విభాగాలు",
+  "nav.section.aiStudio": "AI స్టూడియో",
   "nav.section.preferences": "ప్రాధాన్యతలు",
+  "nav.voiceAgents": "వాయిస్ ఏజెంట్లు",
+  "nav.contentStudio": "కంటెంట్ స్టూడియో",
+  "nav.cowork": "కోవార్క్ ఏజెంట్లు",
   "nav.home": "హోమ్",
   "nav.assistant": "సహాయకుడు",
   "nav.day": "నా రోజు",

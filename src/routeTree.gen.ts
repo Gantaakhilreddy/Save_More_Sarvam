@@ -19,6 +19,8 @@ import { Route as AuthenticatedAssistantRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAutomationsRouteImport } from './routes/_authenticated/automations'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
+import { Route as AuthenticatedContentStudioRouteImport } from './routes/_authenticated/content-studio'
+import { Route as AuthenticatedCoworkRouteImport } from './routes/_authenticated/cowork'
 import { Route as AuthenticatedDayRouteImport } from './routes/_authenticated/day'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
@@ -29,6 +31,7 @@ import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/tasks'
 import { Route as AuthenticatedTravelRouteImport } from './routes/_authenticated/travel'
+import { Route as AuthenticatedVoiceAgentsRouteImport } from './routes/_authenticated/voice-agents'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiAiContentStudioRouteImport } from './routes/api/ai/content-studio'
 import { Route as ApiAiDecideRouteImport } from './routes/api/ai/decide'
@@ -94,6 +97,17 @@ const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
   path: '/calendar',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedContentStudioRoute =
+  AuthenticatedContentStudioRouteImport.update({
+    id: '/content-studio',
+    path: '/content-studio',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCoworkRoute = AuthenticatedCoworkRouteImport.update({
+  id: '/cowork',
+  path: '/cowork',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedDayRoute = AuthenticatedDayRouteImport.update({
   id: '/day',
   path: '/day',
@@ -144,6 +158,12 @@ const AuthenticatedTravelRoute = AuthenticatedTravelRouteImport.update({
   path: '/travel',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedVoiceAgentsRoute =
+  AuthenticatedVoiceAgentsRouteImport.update({
+    id: '/voice-agents',
+    path: '/voice-agents',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -225,6 +245,8 @@ export interface FileRoutesByFullPath {
   '/automations': typeof AuthenticatedAutomationsRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/calendar': typeof AuthenticatedCalendarRoute
+  '/content-studio': typeof AuthenticatedContentStudioRoute
+  '/cowork': typeof AuthenticatedCoworkRoute
   '/day': typeof AuthenticatedDayRoute
   '/documents': typeof AuthenticatedDocumentsRoute
   '/goals': typeof AuthenticatedGoalsRoute
@@ -235,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/travel': typeof AuthenticatedTravelRoute
+  '/voice-agents': typeof AuthenticatedVoiceAgentsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ai/content-studio': typeof ApiAiContentStudioRoute
   '/api/ai/decide': typeof ApiAiDecideRoute
@@ -260,6 +283,8 @@ export interface FileRoutesByTo {
   '/automations': typeof AuthenticatedAutomationsRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/calendar': typeof AuthenticatedCalendarRoute
+  '/content-studio': typeof AuthenticatedContentStudioRoute
+  '/cowork': typeof AuthenticatedCoworkRoute
   '/day': typeof AuthenticatedDayRoute
   '/documents': typeof AuthenticatedDocumentsRoute
   '/goals': typeof AuthenticatedGoalsRoute
@@ -270,6 +295,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/travel': typeof AuthenticatedTravelRoute
+  '/voice-agents': typeof AuthenticatedVoiceAgentsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ai/content-studio': typeof ApiAiContentStudioRoute
   '/api/ai/decide': typeof ApiAiDecideRoute
@@ -297,6 +323,8 @@ export interface FileRoutesById {
   '/_authenticated/automations': typeof AuthenticatedAutomationsRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
+  '/_authenticated/content-studio': typeof AuthenticatedContentStudioRoute
+  '/_authenticated/cowork': typeof AuthenticatedCoworkRoute
   '/_authenticated/day': typeof AuthenticatedDayRoute
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/goals': typeof AuthenticatedGoalsRoute
@@ -307,6 +335,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/_authenticated/travel': typeof AuthenticatedTravelRoute
+  '/_authenticated/voice-agents': typeof AuthenticatedVoiceAgentsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ai/content-studio': typeof ApiAiContentStudioRoute
   '/api/ai/decide': typeof ApiAiDecideRoute
@@ -334,6 +363,8 @@ export interface FileRouteTypes {
     | '/automations'
     | '/billing'
     | '/calendar'
+    | '/content-studio'
+    | '/cowork'
     | '/day'
     | '/documents'
     | '/goals'
@@ -344,6 +375,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tasks'
     | '/travel'
+    | '/voice-agents'
     | '/api/health'
     | '/api/ai/content-studio'
     | '/api/ai/decide'
@@ -369,6 +401,8 @@ export interface FileRouteTypes {
     | '/automations'
     | '/billing'
     | '/calendar'
+    | '/content-studio'
+    | '/cowork'
     | '/day'
     | '/documents'
     | '/goals'
@@ -379,6 +413,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tasks'
     | '/travel'
+    | '/voice-agents'
     | '/api/health'
     | '/api/ai/content-studio'
     | '/api/ai/decide'
@@ -405,6 +440,8 @@ export interface FileRouteTypes {
     | '/_authenticated/automations'
     | '/_authenticated/billing'
     | '/_authenticated/calendar'
+    | '/_authenticated/content-studio'
+    | '/_authenticated/cowork'
     | '/_authenticated/day'
     | '/_authenticated/documents'
     | '/_authenticated/goals'
@@ -415,6 +452,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/tasks'
     | '/_authenticated/travel'
+    | '/_authenticated/voice-agents'
     | '/api/health'
     | '/api/ai/content-studio'
     | '/api/ai/decide'
@@ -524,6 +562,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCalendarRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/content-studio': {
+      id: '/_authenticated/content-studio'
+      path: '/content-studio'
+      fullPath: '/content-studio'
+      preLoaderRoute: typeof AuthenticatedContentStudioRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/cowork': {
+      id: '/_authenticated/cowork'
+      path: '/cowork'
+      fullPath: '/cowork'
+      preLoaderRoute: typeof AuthenticatedCoworkRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/day': {
       id: '/_authenticated/day'
       path: '/day'
@@ -592,6 +644,13 @@ declare module '@tanstack/react-router' {
       path: '/travel'
       fullPath: '/travel'
       preLoaderRoute: typeof AuthenticatedTravelRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/voice-agents': {
+      id: '/_authenticated/voice-agents'
+      path: '/voice-agents'
+      fullPath: '/voice-agents'
+      preLoaderRoute: typeof AuthenticatedVoiceAgentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/api/health': {
@@ -702,6 +761,8 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAutomationsRoute: typeof AuthenticatedAutomationsRoute
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
+  AuthenticatedContentStudioRoute: typeof AuthenticatedContentStudioRoute
+  AuthenticatedCoworkRoute: typeof AuthenticatedCoworkRoute
   AuthenticatedDayRoute: typeof AuthenticatedDayRoute
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
@@ -712,6 +773,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTasksRoute: typeof AuthenticatedTasksRoute
   AuthenticatedTravelRoute: typeof AuthenticatedTravelRoute
+  AuthenticatedVoiceAgentsRoute: typeof AuthenticatedVoiceAgentsRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -721,6 +783,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAutomationsRoute: AuthenticatedAutomationsRoute,
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
+  AuthenticatedContentStudioRoute: AuthenticatedContentStudioRoute,
+  AuthenticatedCoworkRoute: AuthenticatedCoworkRoute,
   AuthenticatedDayRoute: AuthenticatedDayRoute,
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
@@ -731,6 +795,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTasksRoute: AuthenticatedTasksRoute,
   AuthenticatedTravelRoute: AuthenticatedTravelRoute,
+  AuthenticatedVoiceAgentsRoute: AuthenticatedVoiceAgentsRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

@@ -50,7 +50,11 @@ export const pa: TranslationDict = {
 
   "nav.section.workspace": "ਵਰਕਸਪੇਸ",
   "nav.section.lifeAreas": "ਜੀਵਨ ਖੇਤਰ",
+  "nav.section.aiStudio": "AI ਸਟੂਡੀਓ",
   "nav.section.preferences": "ਤਰਜੀਹਾਂ",
+  "nav.voiceAgents": "ਵੌਇਸ ਏਜੰਟ",
+  "nav.contentStudio": "ਕੰਟੈਂਟ ਸਟੂਡੀਓ",
+  "nav.cowork": "ਕੋਵਰਕ ਏਜੰਟ",
   "nav.home": "ਹੋਮ",
   "nav.assistant": "ਸਹਾਇਕ",
   "nav.day": "ਮੇਰਾ ਦਿਨ",

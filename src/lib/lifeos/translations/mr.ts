@@ -50,7 +50,11 @@ export const mr: TranslationDict = {
 
   "nav.section.workspace": "कार्यक्षेत्र",
   "nav.section.lifeAreas": "जीवन क्षेत्रे",
+  "nav.section.aiStudio": "AI स्टुडिओ",
   "nav.section.preferences": "प्राधान्ये",
+  "nav.voiceAgents": "व्हॉइस एजंट्स",
+  "nav.contentStudio": "कंटेंट स्टुडिओ",
+  "nav.cowork": "कोवर्क एजंट्स",
   "nav.home": "होम",
   "nav.assistant": "सहायक",
   "nav.day": "माझा दिवस",

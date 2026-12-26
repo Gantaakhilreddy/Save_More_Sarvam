@@ -1,7 +1,9 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
+  AudioLines,
   BarChart3,
   Bell,
+  Bot,
   Calendar,
   Check,
   Files,
@@ -48,6 +50,9 @@ const NAV: { to: string; labelKey: TranslationKey; icon: typeof House }[] = [
   { to: "/goals", labelKey: "nav.goals", icon: Target },
   { to: "/travel", labelKey: "nav.travel", icon: Plane },
   { to: "/analytics", labelKey: "nav.analytics", icon: BarChart3 },
+  { to: "/voice-agents", labelKey: "nav.voiceAgents", icon: Bot },
+  { to: "/content-studio", labelKey: "nav.contentStudio", icon: AudioLines },
+  { to: "/cowork", labelKey: "nav.cowork", icon: Workflow },
   { to: "/automations", labelKey: "nav.automations", icon: Workflow },
   { to: "/settings", labelKey: "nav.settings", icon: Settings },
 ];
@@ -62,7 +67,8 @@ const MOBILE: { to: string; labelKey: TranslationKey; icon: typeof House }[] = [
 const NAV_SECTIONS: { labelKey: TranslationKey; items: typeof NAV }[] = [
   { labelKey: "nav.section.workspace", items: NAV.slice(0, 6) },
   { labelKey: "nav.section.lifeAreas", items: NAV.slice(6, 12) },
-  { labelKey: "nav.section.preferences", items: NAV.slice(12) },
+  { labelKey: "nav.section.aiStudio", items: NAV.slice(12, 15) },
+  { labelKey: "nav.section.preferences", items: NAV.slice(15) },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {

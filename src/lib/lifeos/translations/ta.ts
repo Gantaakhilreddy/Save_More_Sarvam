@@ -50,7 +50,11 @@ export const ta: TranslationDict = {
 
   "nav.section.workspace": "பணியிடம்",
   "nav.section.lifeAreas": "வாழ்க்கைப் பகுதிகள்",
+  "nav.section.aiStudio": "AI ஸ்டுடியோ",
   "nav.section.preferences": "விருப்பங்கள்",
+  "nav.voiceAgents": "குரல் முகவர்கள்",
+  "nav.contentStudio": "உள்ளடக்க ஸ்டுடியோ",
+  "nav.cowork": "கோவொர்க் முகவர்கள்",
   "nav.home": "முகப்பு",
   "nav.assistant": "உதவியாளர்",
   "nav.day": "என் நாள்",
