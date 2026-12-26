@@ -116,7 +116,9 @@ All AI calls pass through a centralized server-side gateway (`src/lib/lifeos/sar
 | Translation (conversational / formal) | `mayura:v1` / `sarvam-translate:v1` | `POST /api/ai/translate` |
 | Document parsing & extraction | `sarvam-vision-v1` | `POST /api/ai/document` |
 | Semantic search embeddings | `embeddinggemma-2` | `POST /api/ai/embeddings` |
-| Voice agent orchestration | Sarvam Voice Agents | `POST /api/ai/voice-agent` |
+| Voice Agents (build, deploy & phone/in-app turns) | Sarvam Voice Agents + `saaras:v4` / `sarvam-105b` / `bulbul:v4-flash` | `POST /api/ai/voice-agent` (`/voice-agents`) |
+| Content Studio (voiceovers, dubbing, scripts & voice personas) | `bulbul:v4-flash` + `/dubbing/jobs` + `sarvam-105b-conversations` + `mayura:v1` | `POST /api/ai/content-studio` (`/content-studio`) |
+| Cowork (autonomous multi-step task & workflow agents) | `sarvam-105b-conversations` + approval-gated LifeOS tools | `planCoworkWorkflow` / `approveAndRunWorkflow` (`/cowork`) |
 
 ---
 
