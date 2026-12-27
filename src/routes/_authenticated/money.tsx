@@ -196,7 +196,7 @@ function MoneyPage() {
       />
 
       {/* Separated Financial Accounts */}
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="stagger grid gap-3 md:grid-cols-3">
         <AccountCard
           icon={Wallet}
           label={t("money.availableBalance")}
@@ -220,7 +220,7 @@ function MoneyPage() {
       </div>
 
       {/* Monthly KPI Strip */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label={`Recorded income (${month})`}
           value={fmt(summary.incomeMinor)}
@@ -811,9 +811,9 @@ function AccountCard({
   tone?: "good" | "accent";
 }) {
   return (
-    <div className="rounded-2xl bg-card p-4 shadow-card">
+    <div className="card-interactive group rounded-2xl border border-line/65 bg-card p-4 shadow-card">
       <div className="flex items-center gap-2 text-xs text-muted">
-        <span className={cn("grid size-7 place-items-center rounded-lg", tone === "good" ? "bg-good-soft text-good" : tone === "accent" ? "bg-accent-soft text-accent" : "bg-paper text-ink")}>
+        <span className={cn("grid size-8 place-items-center rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3", tone === "good" ? "bg-good-soft text-good" : tone === "accent" ? "bg-accent-soft text-accent" : "bg-paper text-ink")}>
           <Icon className="size-4" />
         </span>
         <span>{label}</span>
@@ -826,7 +826,7 @@ function AccountCard({
 
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "good" }) {
   return (
-    <div className="rounded-2xl bg-card p-4 shadow-card">
+    <div className="card-interactive rounded-2xl border border-line/65 bg-card p-4 shadow-card">
       <p className="text-xs text-muted">{label}</p>
       <p className={cn("num mt-1 font-display text-2xl", tone === "good" && "text-good")}>{value}</p>
       {sub ? <p className="mt-1 text-[11px] text-muted">{sub}</p> : null}

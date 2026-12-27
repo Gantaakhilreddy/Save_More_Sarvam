@@ -228,12 +228,12 @@ export function Shell({ children }: { children: ReactNode }) {
                 className={cn(
                   "group relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-[background-color,color,transform,box-shadow] duration-200 ease-out",
                   active
-                    ? "bg-accent-soft text-accent font-semibold"
-                    : "text-muted hover:bg-ink/6 hover:text-ink",
-                  collapsed && "justify-center px-0",
+                    ? "nav-item-active bg-accent-soft text-accent font-semibold"
+                    : "text-muted hover:translate-x-0.5 hover:bg-ink/6 hover:text-ink",
+                  collapsed && "justify-center px-0 hover:translate-x-0",
                 )}
               >
-                <Icon className="size-4 shrink-0" />
+                <Icon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
                 {collapsed ? null : <span className="flex-1 truncate">{label}</span>}
                 {!collapsed && badge > 0 ? (
                   <span className={cn("num rounded-full px-1.5 py-0.5 text-[10px] font-semibold", active ? "bg-paper/20 text-paper" : "bg-accent-soft text-accent")}>
@@ -253,7 +253,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </div>
               <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-line">
                 <div
-                  className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
+                  className="progress-sheen h-full rounded-full bg-accent"
                   style={{ width: `${Math.min(100, Math.round((ws.aiUsed / Math.max(1, ws.plan.aiDaily)) * 100))}%` }}
                 />
               </div>
@@ -273,7 +273,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className={cn("workspace-body md:ps-60", collapsed && "md:ps-16")}>
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-card px-4 sm:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line/80 bg-card/82 px-4 backdrop-blur-xl sm:px-8">
           <Link to="/home" className="flex items-center gap-2 md:hidden">
             <Mark className="size-7" />
             <span className="font-display text-lg">LifeOS</span>
@@ -300,8 +300,8 @@ export function Shell({ children }: { children: ReactNode }) {
           >
             <Bell className="size-4" />
             {unread > 0 ? (
-              <span className="absolute end-2 top-2 flex size-2.5">
-                <span className="relative inline-flex size-2.5 rounded-full bg-accent" />
+              <span className="absolute end-2 top-2 flex size-2.5 text-accent">
+                <span className="live-dot size-2.5" />
               </span>
             ) : null}
           </button>
@@ -315,7 +315,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
         </header>
         <main ref={contentRef} id="content" tabIndex={-1} className="route-surface mx-auto w-full max-w-[92rem] px-4 py-7 pb-28 sm:px-8 lg:py-9 md:pb-12">
-          {children}
+          <div key={path} className="route-enter">
+            {children}
+          </div>
         </main>
       </div>
 

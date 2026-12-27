@@ -5,15 +5,15 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAt
 import { cn } from "@/lib/utils";
 
 const buttonStyles = cva(
-  "motion-control inline-flex items-center justify-center gap-2 rounded-full font-medium disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+  "motion-control btn-tactile inline-flex items-center justify-center gap-2 rounded-full font-medium disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
   {
     variants: {
       intent: {
-        primary: "bg-accent text-accent-fg shadow-sm hover:opacity-90 active:opacity-80",
-        ink: "bg-ink text-paper shadow-sm hover:opacity-90 active:opacity-80",
-        quiet: "bg-card text-ink shadow-card hover:bg-paper active:bg-line",
+        primary: "btn-shine bg-accent text-accent-fg shadow-sm hover:shadow-md hover:brightness-105",
+        ink: "btn-shine bg-ink text-paper shadow-sm hover:shadow-md hover:opacity-95",
+        quiet: "border border-line/70 bg-card text-ink shadow-card hover:border-accent/40 hover:bg-paper active:bg-line",
         ghost: "bg-transparent text-ink hover:bg-ink/6",
-        danger: "bg-danger text-danger-fg shadow-sm hover:opacity-90",
+        danger: "bg-danger text-danger-fg shadow-sm hover:brightness-105 hover:shadow-md",
       },
       size: {
         md: "h-10 px-4 text-sm",
@@ -65,7 +65,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <section
       className={cn(
-        "rounded-2xl bg-card p-5 shadow-card transition-[box-shadow,transform] duration-250 ease-out",
+        "rounded-2xl border border-line/65 bg-card p-5 shadow-card transition-[box-shadow,transform,border-color] duration-300 ease-out",
         className,
       )}
     >
@@ -224,14 +224,15 @@ export function DoneCheck({
         onToggle();
       }}
       className={cn(
-        "motion-control relative grid shrink-0 place-items-center rounded-full border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-good",
+        "motion-control btn-tactile relative grid shrink-0 place-items-center rounded-full border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-good",
         dim,
         checked
-          ? "done-check-pop border-good bg-good text-white shadow-sm"
-          : "border-muted/40 bg-transparent text-transparent hover:border-good hover:bg-good-soft/60",
+          ? "done-check-pop border-good bg-good text-white shadow-sm shadow-good/30"
+          : "border-muted/40 bg-transparent text-transparent hover:scale-105 hover:border-good hover:bg-good-soft/60",
         className,
       )}
     >
+      {checked ? <span key="ring" className="done-ring-burst" aria-hidden="true" /> : null}
       <svg viewBox="0 0 16 16" fill="none" className={icon} aria-hidden="true">
         <path
           d="M3.5 8.5L6.5 11.5L12.5 4.5"

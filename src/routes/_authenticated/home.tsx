@@ -75,8 +75,8 @@ function Home() {
 
       <div className="stagger mt-5 flex flex-wrap gap-2">
         <Link to="/assistant">
-          <Badge tone={ws.aiAvailable ? "good" : "warn"} className="cursor-pointer px-3 py-1 transition-opacity hover:opacity-80">
-            <Sparkles className="size-3" />
+          <Badge tone={ws.aiAvailable ? "good" : "warn"} className="btn-tactile cursor-pointer px-3 py-1 transition-all hover:shadow-sm">
+            {ws.aiAvailable ? <span className="live-dot text-good" /> : <Sparkles className="size-3" />}
             AI {ws.aiAvailable ? "ready" : "offline"}
           </Badge>
         </Link>
@@ -95,7 +95,7 @@ function Home() {
       </div>
 
       {shown.includes("briefing") ? (
-        <section className="briefing-panel mt-7">
+        <section className="briefing-panel animate-page-in mt-7">
           <div className="briefing-copy">
           <p className="briefing-label"><Sparkles className="size-4" /> {t("home.briefing")}</p>
           <h2 className="mt-4 font-display text-2xl leading-snug sm:text-3xl">{briefing}</h2>
@@ -146,7 +146,7 @@ function Home() {
         </section>
       ) : null}
 
-      <section className="home-snapshot mt-7" aria-label="Workspace snapshot">
+      <section className="home-snapshot stagger mt-7" aria-label="Workspace snapshot">
         {[
           { label: "Open tasks", value: openTasks.length, detail: "View tasks", icon: ListChecks, to: "/tasks" },
           { label: "Active goals", value: activeGoals.length, detail: "View goals", icon: Target, to: "/goals" },

@@ -32,7 +32,7 @@ function Landing() {
   }, []);
   return (
     <div className="landing-page min-h-screen bg-paper text-ink">
-      <header className="landing-header sticky top-0 z-30 border-b border-line bg-paper">
+      <header className="landing-header sticky top-0 z-30 border-b border-line/80 bg-paper/80 backdrop-blur-xl">
         <div className="landing-header-inner mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-85">
             <Mark />
@@ -54,7 +54,7 @@ function Landing() {
       <main className="route-surface">
         <section className="landing-hero">
           <div className="landing-hero-inner">
-            <div className="landing-copy">
+            <div className="landing-copy stagger">
               <p className="home-eyebrow">The personal workspace</p>
               <h1>Make room<br /> for your day.</h1>
               <p className="landing-lede">Bring your plans, tasks, documents, and finances into one considered workspace. LifeOS helps you see what matters next.</p>
@@ -65,7 +65,7 @@ function Landing() {
               <p className="mt-6 text-xs text-muted">Your workspace, organized around your priorities.</p>
             </div>
             <div className="landing-preview" aria-label="Illustrative LifeOS workspace preview">
-              <div className="preview-top"><span className="preview-dots"><i /><i /><i /></span><span>LifeOS workspace</span><span className="preview-live">Preview</span></div>
+              <div className="preview-top"><span className="preview-dots"><i /><i /><i /></span><span>LifeOS workspace</span><span className="preview-live inline-flex items-center gap-1.5"><span className="live-dot text-good" />Preview</span></div>
               <div className="preview-body">
                 <div className="preview-rail" aria-hidden="true">
                   <span className="preview-rail-mark"><Mark className="size-5" /></span>
