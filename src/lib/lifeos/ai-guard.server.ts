@@ -1,75 +1,28 @@
 /**
- * AI reliability, spending, and prompt-injection hardening helpers (server-only).
- * - Per-user and per-IP sliding-window rate limiting
+ * AI reliability and prompt-injection hardening helpers (server-only).
+ * - Assistant usage and rate limits are disabled (unlimited for all users)
  * - Upstream circuit breaker (opens after consecutive failures so requests fail fast)
  * - Prompt-injection detection and untrusted-text sanitization
  */
 
-const RATE_WINDOW_MS = 60_000;
-const USER_RATE_LIMIT = 20;
-const IP_RATE_LIMIT = 40;
-
 const CIRCUIT_FAILURE_THRESHOLD = 5;
 const CIRCUIT_OPEN_MS = 30_000;
 
-type Bucket = number[];
 type BreakerState = {
   consecutiveFailures: number;
   openedUntil: number;
 };
 
 const globalGuard = globalThis as typeof globalThis & {
-  __lifeosUserRateBuckets__?: Map<string, Bucket>;
-  __lifeosIpRateBuckets__?: Map<string, Bucket>;
   __lifeosAiBreaker__?: BreakerState;
 };
-
-function userBuckets() {
-  globalGuard.__lifeosUserRateBuckets__ ??= new Map();
-  return globalGuard.__lifeosUserRateBuckets__;
-}
-
-function ipBuckets() {
-  globalGuard.__lifeosIpRateBuckets__ ??= new Map();
-  return globalGuard.__lifeosIpRateBuckets__;
-}
 
 function breaker(): BreakerState {
   globalGuard.__lifeosAiBreaker__ ??= { consecutiveFailures: 0, openedUntil: 0 };
   return globalGuard.__lifeosAiBreaker__;
 }
 
-function checkWindow(map: Map<string, Bucket>, key: string, max: number, now: number): { ok: true } | { ok: false; retryAfterSec: number } {
-  const cutoff = now - RATE_WINDOW_MS;
-  const list = (map.get(key) ?? []).filter((ts) => ts > cutoff);
-  if (list.length >= max) {
-    const oldest = list[0];
-    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_WINDOW_MS - now) / 1000));
-    map.set(key, list);
-    return { ok: false, retryAfterSec };
-  }
-  list.push(now);
-  map.set(key, list);
-  // Periodic pruning so memory stays bounded.
-  if (map.size > 500) {
-    for (const [k, v] of map.entries()) {
-      if (!v.some((ts) => ts > cutoff)) map.delete(k);
-    }
-  }
-  return { ok: true };
-}
-
-export function checkAiRateLimit(userId: string, ip = "local"): { ok: true } | { ok: false; error: string } {
-  const now = Date.now();
-  const u = checkWindow(userBuckets(), userId, USER_RATE_LIMIT, now);
-  if (!u.ok) {
-    return { ok: false, error: `Too many requests right now. Please wait ${u.retryAfterSec}s before trying again.` };
-  }
-  const cleanIp = ip.trim() || "local";
-  const i = checkWindow(ipBuckets(), cleanIp, IP_RATE_LIMIT, now);
-  if (!i.ok) {
-    return { ok: false, error: `Rate limit reached from this connection. Retry in ${i.retryAfterSec}s.` };
-  }
+export function checkAiRateLimit(_userId: string, _ip = "local"): { ok: true } | { ok: false; error: string } {
   return { ok: true };
 }
 
@@ -150,8 +103,6 @@ export function validateAttachment(att: { mimeType?: string; data?: string; name
 }
 
 export function resetGuardForTests() {
-  userBuckets().clear();
-  ipBuckets().clear();
   const state = breaker();
   state.consecutiveFailures = 0;
   state.openedUntil = 0;

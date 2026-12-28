@@ -9,3 +9,5 @@ dist/
 .output/
 .vercel/
 .tanstack/
+
+.vercel

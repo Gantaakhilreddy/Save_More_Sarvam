@@ -92,8 +92,6 @@ function Assistant() {
 
   if (!ws) return null;
 
-  const tokenLimit = ws.plan.aiTokenDaily || 25000;
-  const tokenPct = Math.min(100, Math.round((ws.aiTokensUsed / Math.max(1, tokenLimit)) * 100));
 
   const suggestions = [
     t("assistant.suggestion1"),
@@ -323,22 +321,6 @@ function Assistant() {
           <Plus className="size-4" />
           {t("assistant.newChat")}
         </Button>
-
-        <div className="rounded-2xl bg-card p-3 shadow-card">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted">
-            <span>Daily tokens</span>
-            <span className="num text-ink">{tokenPct}%</span>
-          </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
-            <div
-              className={cn("h-full rounded-full transition-[width] duration-500 ease-out", tokenPct > 85 ? "bg-danger" : "bg-good")}
-              style={{ width: `${tokenPct}%` }}
-            />
-          </div>
-          <p className="num mt-1.5 text-[11px] text-muted">
-            {ws.aiTokensUsed.toLocaleString()} / {tokenLimit.toLocaleString()} tokens
-          </p>
-        </div>
 
         <ul className="space-y-1">
           {ws.conversations.length === 0 ? (

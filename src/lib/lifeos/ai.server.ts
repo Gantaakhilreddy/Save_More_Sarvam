@@ -884,10 +884,7 @@ export async function runAssistantStream(
   }
 
   const cfg = getAiConfig();
-  const quota = await consumeAi(userId, {
-    dailyBudgetMicros: cfg.dailyBudgetMicros,
-    monthlyBudgetMicros: cfg.monthlyBudgetMicros,
-  });
+  const quota = await consumeAi(userId);
   if (!quota.ok) {
     emit({ type: "error", error: quota.error });
     return;
@@ -1144,10 +1141,7 @@ async function plain(
   const rate = checkAiRateLimit(userId);
   if (!rate.ok) return rate;
   const cfg = getAiConfig();
-  const quota = await consumeAi(userId, {
-    dailyBudgetMicros: cfg.dailyBudgetMicros,
-    monthlyBudgetMicros: cfg.monthlyBudgetMicros,
-  });
+  const quota = await consumeAi(userId);
   if (!quota.ok) return quota;
   const profile = await profileForAi(userId);
   const route = selectSarvamModel(opts?.task ?? "chat", { contentChars: opts?.contentChars }, cfg);

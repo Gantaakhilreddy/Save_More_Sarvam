@@ -54,8 +54,8 @@ function AdminPage() {
           <Stat label="Tokens (in / out)" value={`${dash.inputTokens30d.toLocaleString()} / ${dash.outputTokens30d.toLocaleString()}`} />
           <Stat label="Audio sec / TTS chars" value={`${Math.round(dash.audioSeconds30d)}s / ${dash.charsGenerated30d.toLocaleString()}`} />
           <Stat label="Doc pages / Errors" value={`${dash.docPages30d} / ${dash.errors30d}`} />
-          <Stat label="Est. cost today / budget" value={`₹${dash.estimatedCostInrToday.toFixed(4)} / ₹${dash.dailyBudgetInr}`} />
-          <Stat label="Est. cost 30d / budget" value={`₹${dash.estimatedCostInr30d.toFixed(4)} / ₹${dash.monthlyBudgetInr}`} />
+          <Stat label="Est. cost today" value={`₹${dash.estimatedCostInrToday.toFixed(4)}`} />
+          <Stat label="Est. cost 30d" value={`₹${dash.estimatedCostInr30d.toFixed(4)}`} />
         </div>
 
         <div className="mt-4">
@@ -118,7 +118,7 @@ function AdminPage() {
               void commit(() => updatePlanLimits({
                 data: {
                   id: plan.id,
-                  aiDaily: Number(f.get("ai")),
+                  aiDaily: plan.aiDaily,
                   memoryLimit: Number(f.get("mem")),
                   automationLimit: Number(f.get("auto")),
                   docLimit: Number(f.get("doc")),
@@ -127,7 +127,9 @@ function AdminPage() {
               }), "Limits updated");
             }}>
               <p className="font-medium md:col-span-6">{plan.name}</p>
-              <TextInput name="ai" defaultValue={plan.aiDaily} aria-label="Assistant limit" />
+              <div className="flex h-10 items-center rounded-xl border border-line bg-paper px-3 text-xs font-medium text-muted" aria-label="Assistant limit">
+                Assistant: Unlimited
+              </div>
               <TextInput name="mem" defaultValue={plan.memoryLimit} aria-label="Memory limit" />
               <TextInput name="auto" defaultValue={plan.automationLimit} aria-label="Automation limit" />
               <TextInput name="doc" defaultValue={plan.docLimit} aria-label="Document limit" />

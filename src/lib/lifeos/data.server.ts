@@ -1972,44 +1972,19 @@ export async function deleteConversation(userId: string, id: number): Promise<Re
 
 export async function consumeAi(
   userId: string,
-  budget?: { dailyBudgetMicros: number; monthlyBudgetMicros: number },
 ): Promise<{ ok: true; used: number; limit: number; tokensUsed: number; tokenLimit: number } | { ok: false; error: string }> {
   const sql = await ensureProfile(userId);
   const lim = await limits(sql, userId);
   if (!lim) return fail("Profile missing.");
   const tz = str(lim.timezone) || "UTC";
   const today = todayKey(tz);
-  const monthPrefix = today.slice(0, 7);
-  const rows = await sql<{ n: number; tokens: number; cost: number }>`
-    select count as n, coalesce(total_tokens, 0)::int as tokens, coalesce(estimated_cost_micros, 0)::bigint as cost
-    from ai_usage where user_id = ${userId} and day = ${today}
-  `;
-  const used = rows[0]?.n ?? 0;
-  const tokensUsed = rows[0]?.tokens ?? 0;
-  const dailyCostMicros = Number(rows[0]?.cost ?? 0);
-  const limit = num(lim.ai_daily);
-  const tokenLimit = num(lim.ai_token_daily) || 25000;
-  if (used >= limit) return fail(`You've reached today's assistant message limit (${limit}). It resets tomorrow.`);
-  if (tokensUsed >= tokenLimit) return fail("You've reached today's assistant usage limit. It resets tomorrow.");
-  if (budget) {
-    if (dailyCostMicros >= budget.dailyBudgetMicros) {
-      return fail("You've reached today's assistant usage budget. It resets tomorrow.");
-    }
-    const monthlyRows = await sql<{ cost: number }>`
-      select coalesce(sum(estimated_cost_micros), 0)::bigint as cost
-      from ai_usage where user_id = ${userId} and day::text like ${monthPrefix + "%"}
-    `;
-    const monthlyCostMicros = Number(monthlyRows[0]?.cost ?? 0);
-    if (monthlyCostMicros >= budget.monthlyBudgetMicros) {
-      return fail("You've reached this month's assistant usage budget. Please check your plan settings.");
-    }
-  }
+  // Unlimited assistant usage for all users — track counts for analytics only.
   const next = await sql<{ n: number; tokens: number }>`
     insert into ai_usage (user_id, day, count) values (${userId}, ${today}, 1)
     on conflict (user_id, day) do update set count = ai_usage.count + 1
     returning count as n, coalesce(total_tokens, 0)::int as tokens
   `;
-  return { ok: true, used: next[0]?.n ?? used + 1, limit, tokensUsed: next[0]?.tokens ?? tokensUsed, tokenLimit };
+  return { ok: true, used: next[0]?.n ?? 1, limit: 0, tokensUsed: next[0]?.tokens ?? 0, tokenLimit: 0 };
 }
 
 export async function recordAiTokens(
