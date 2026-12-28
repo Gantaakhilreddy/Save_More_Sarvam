@@ -87,13 +87,25 @@ function toSql(run: Run): Sql {
 
 function createNeonSql(): Promise<Sql> {
   globalRef.__pgSqlPromise__ ??= (async () => {
-    // Regular Postgres driver: node-postgres (`pg`) — works directly with Neon's
-    // pooled endpoint. One pool per process; warm serverless instances reuse it.
+    // Regular Postgres driver: node-postgres (`pg`) — works directly with Neon/Supabase.
+    // Supports optional private Postgres schema isolation via DB_SCHEMA (e.g. "lifeos_mvp").
     const { Pool, types } = await import("pg");
     types.setTypeParser(OID_INT8, Number);
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
-    const pool = new Pool({ connectionString: databaseUrl });
+    const dbSchema =
+      typeof process !== "undefined" ? process.env.DB_SCHEMA?.trim() : undefined;
+    const safeSchema =
+      dbSchema && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(dbSchema) ? dbSchema : undefined;
+    const pool = new Pool({
+      connectionString: databaseUrl,
+      ...(safeSchema ? { options: `-c search_path=${safeSchema}` } : {}),
+    });
+    if (safeSchema) {
+      pool.on("connect", (client) => {
+        void client.query(`SET search_path TO "${safeSchema}"`);
+      });
+    }
     return toSql(async <T>(text: string, params: unknown[]) => {
       const res = await pool.query(text, params);
       return res.rows as T[];

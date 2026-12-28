@@ -42,9 +42,20 @@ async function main() {
     return;
   }
 
-  const pool = new pg.Pool({ connectionString: databaseUrl, max: 1 });
+  const rawSchema = process.env.DB_SCHEMA?.trim();
+  const safeSchema =
+    rawSchema && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(rawSchema) ? rawSchema : undefined;
+  const pool = new pg.Pool({
+    connectionString: databaseUrl,
+    max: 1,
+    ...(safeSchema ? { options: `-c search_path=${safeSchema}` } : {}),
+  });
   const client = await pool.connect();
   try {
+    if (safeSchema) {
+      await client.query(`CREATE SCHEMA IF NOT EXISTS "${safeSchema}"`);
+      await client.query(`SET search_path TO "${safeSchema}"`);
+    }
     await client.query(
       "CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())",
     );

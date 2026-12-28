@@ -141,9 +141,21 @@ const grokUserInfoUrl = `${issuerBase}/api/auth/oauth2/userinfo`;
 // SAME DB as app data, including email/password users. Both use the Better Auth
 // schema from `migrations/auth/0001_auth.sql`, copied into `migrations/` when
 // the app turns sign-in on.
-const database = databaseUrl
-  ? new Pool({ connectionString: databaseUrl })
-  : { dialect: pgliteDialect(() => getPglite()), type: "postgres" as const };
+const rawDbSchema = env("DB_SCHEMA");
+const safeDbSchema =
+  rawDbSchema && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(rawDbSchema) ? rawDbSchema : undefined;
+const authPool = databaseUrl
+  ? new Pool({
+      connectionString: databaseUrl,
+      ...(safeDbSchema ? { options: `-c search_path=${safeDbSchema}` } : {}),
+    })
+  : undefined;
+if (authPool && safeDbSchema) {
+  authPool.on("connect", (client) => {
+    void client.query(`SET search_path TO "${safeDbSchema}"`);
+  });
+}
+const database = authPool ?? { dialect: pgliteDialect(() => getPglite()), type: "postgres" as const };
 
 /** Session token cookie name — also read by the live-preview popup completion page. */
 export const SESSION_TOKEN_COOKIE = "__Host-grok-auth.session_token";
