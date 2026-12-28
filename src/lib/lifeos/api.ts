@@ -14,37 +14,6 @@ function bool(v: unknown): boolean {
   return v === true;
 }
 
-export const listWorkflows = createServerFn({ method: "GET" })
-  .middleware([authMiddleware])
-  .handler(async ({ context }) => {
-    const { listWorkflowsData } = await import("./studio-agents.server");
-    return listWorkflowsData(context.userId);
-  });
-
-export const planCoworkWorkflow = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: { title?: string; goal: string }) => input)
-  .handler(async ({ context, data }) => {
-    const { planCoworkWorkflowData } = await import("./studio-agents.server");
-    return planCoworkWorkflowData(context.userId, data);
-  });
-
-export const approveAndRunWorkflow = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: { id: number; enabledIds?: string[] }) => input)
-  .handler(async ({ context, data }) => {
-    const { approveAndRunWorkflowData } = await import("./studio-agents.server");
-    return approveAndRunWorkflowData(context.userId, data);
-  });
-
-export const deleteWorkflow = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: { id: number }) => input)
-  .handler(async ({ context, data }) => {
-    const { deleteWorkflowData } = await import("./studio-agents.server");
-    return deleteWorkflowData(context.userId, data.id);
-  });
-
 export const listVoiceAgents = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
@@ -97,41 +66,207 @@ export const logVoiceAgentTurn = createServerFn({ method: "POST" })
     return logVoiceAgentTurnData(context.userId, data);
   });
 
-export const listContentStudio = createServerFn({ method: "GET" })
-  .middleware([authMiddleware])
-  .handler(async ({ context }) => {
-    const { listContentStudioData } = await import("./studio-agents.server");
-    return listContentStudioData(context.userId);
-  });
-
-export const generateStudioScript = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: { title: string; sourceText: string; targetLanguageCode: string; translateOnly?: boolean }) => input)
-  .handler(async ({ context, data }) => {
-    const { generateStudioScriptData } = await import("./studio-agents.server");
-    return generateStudioScriptData(context.userId, data);
-  });
-
-export const saveVoiceProfile = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: { name: string; languageCode: string; speaker: string; notes?: string }) => input)
-  .handler(async ({ context, data }) => {
-    const { saveVoiceProfileData } = await import("./studio-agents.server");
-    return saveVoiceProfileData(context.userId, data);
-  });
-
-export const deleteStudioProject = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: { id: number }) => input)
-  .handler(async ({ context, data }) => {
-    const { deleteStudioProjectData } = await import("./studio-agents.server");
-    return deleteStudioProjectData(context.userId, data.id);
-  });
-
 export const listPlans = createServerFn({ method: "GET" }).handler(async () => {
   const { listPlansPublic } = await import("./data.server");
   return listPlansPublic();
 });
+
+// ---- Advanced Financial Intelligence (Bill Hunter, Impulse Guard, Bachat Saathi, Bhav) ----
+
+export const listBillAuditReports = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { listBillAuditReportsData } = await import("./fin-intel.server");
+    return listBillAuditReportsData(context.userId);
+  });
+
+export const analyzeBillAudit = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (input: {
+      merchant?: string;
+      billDate?: string;
+      currency?: string;
+      sourceKind?: "text" | "scan" | "manual";
+      rawText?: string;
+      originalTotal?: number | string;
+      subtotal?: number | string;
+      tax?: number | string;
+      taxRatePct?: number | string;
+      discount?: number | string;
+      items?: { name: string; qty?: number; amount: number | string }[];
+      fees?: { label: string; amount: number | string }[];
+    }) => input,
+  )
+  .handler(async ({ context, data }) => {
+    const { analyzeBillAuditData } = await import("./fin-intel.server");
+    return analyzeBillAuditData(context.userId, data);
+  });
+
+export const addAuditedBillToExpenses = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { reportId: number; useCalculated?: boolean }) => input)
+  .handler(async ({ context, data }) => {
+    const { addAuditedBillToExpensesData } = await import("./fin-intel.server");
+    return addAuditedBillToExpensesData(context.userId, data.reportId, data.useCalculated);
+  });
+
+export const deleteBillAuditReport = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteBillAuditReportData } = await import("./fin-intel.server");
+    return deleteBillAuditReportData(context.userId, data.id);
+  });
+
+export const listImpulseChecks = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { listImpulseChecksData } = await import("./fin-intel.server");
+    return listImpulseChecksData(context.userId);
+  });
+
+export const runImpulseCheck = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (input: {
+      itemName: string;
+      amount: number | string;
+      category?: string;
+      scenario?: string;
+      tenureMonths?: number;
+      annualRatePct?: number;
+      existingEmis?: number | string;
+      monthlyIncomeOverride?: number | string;
+    }) => input,
+  )
+  .handler(async ({ context, data }) => {
+    const { runImpulseCheckData } = await import("./fin-intel.server");
+    return runImpulseCheckData(context.userId, data);
+  });
+
+export const simulateNegotiationTurn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (input: {
+      scenario: "limited_time" | "bnpl" | "no_cost_emi" | "subscription" | "card_upgrade" | "electronics";
+      itemName: string;
+      userReply: string;
+      languageCode?: string;
+    }) => input,
+  )
+  .handler(async ({ context, data }) => {
+    const { simulateNegotiationTurnData } = await import("./fin-intel.server");
+    return simulateNegotiationTurnData(context.userId, data);
+  });
+
+export const deleteImpulseCheck = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteImpulseCheckData } = await import("./fin-intel.server");
+    return deleteImpulseCheckData(context.userId, data.id);
+  });
+
+export const listCreditCardsAndUsage = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .validator((input?: { cycleId?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { listCreditCardsAndUsageData } = await import("./fin-intel.server");
+    return listCreditCardsAndUsageData(context.userId, data?.cycleId);
+  });
+
+export const addCreditCard = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (input: {
+      cardName: string;
+      issuer: string;
+      network?: string;
+      rewardType?: "cashback" | "points";
+      currency?: string;
+      annualFee?: number | string;
+      defaultRewardPct: number | string;
+      categoryRates?: Record<string, number>;
+      monthlyCap?: number | string;
+      minSpend?: number | string;
+      fxFeePct?: number | string;
+      verifiedNote?: string;
+    }) => input,
+  )
+  .handler(async ({ context, data }) => {
+    const { addCreditCardData } = await import("./fin-intel.server");
+    return addCreditCardData(context.userId, data);
+  });
+
+export const logCardUsage = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (input: { cardId: number; category: string; spend: number | string; cashback?: number | string; description?: string; cycleId?: string }) =>
+      input,
+  )
+  .handler(async ({ context, data }) => {
+    const { logCardUsageData } = await import("./fin-intel.server");
+    return logCardUsageData(context.userId, data);
+  });
+
+export const deleteCreditCard = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteCreditCardData } = await import("./fin-intel.server");
+    return deleteCreditCardData(context.userId, data.id);
+  });
+
+export const recommendCard = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { description: string; amount: number | string; category?: string; isInternational?: boolean; cycleId?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { recommendCardData } = await import("./fin-intel.server");
+    return recommendCardData(context.userId, data);
+  });
+
+export const listFilingAnalyses = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { listFilingAnalysesData } = await import("./fin-intel.server");
+    return listFilingAnalysesData(context.userId);
+  });
+
+export const analyzeCompanyFiling = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(
+    (input: {
+      companyName: string;
+      ticker?: string;
+      exchange?: "NSE" | "BSE";
+      period?: string;
+      sourceDocName?: string;
+      filingText?: string;
+      metrics?: {
+        revenueGrowthPct?: number | null;
+        profitGrowthPct?: number | null;
+        debtToEquity?: number | null;
+        operatingCashFlowPositive?: boolean | null;
+        promoterPledgePct?: number | null;
+        auditorRedFlag?: boolean | null;
+        relatedPartyRisk?: "low" | "moderate" | "high" | null;
+      };
+      languageCode?: string;
+    }) => input,
+  )
+  .handler(async ({ context, data }) => {
+    const { analyzeCompanyFilingData } = await import("./fin-intel.server");
+    return analyzeCompanyFilingData(context.userId, data);
+  });
+
+export const deleteFilingAnalysis = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { id: number }) => input)
+  .handler(async ({ context, data }) => {
+    const { deleteFilingAnalysisData } = await import("./fin-intel.server");
+    return deleteFilingAnalysisData(context.userId, data.id);
+  });
 
 export const loadWorkspace = createServerFn({ method: "GET" })
   .middleware([authMiddleware])

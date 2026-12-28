@@ -58,6 +58,8 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.0.0",
     "jose": "6.2.9",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "kysely": "^0.28.5",
     "lightningcss": "^1.28.0",
     "lucide-react": "^0.510.0",
@@ -76,6 +78,7 @@
     "typescript": "^5.7.0",
     "vaul": "^1.1.2",
     "vite": "^8.3.7",
+    "xlsx": "^0.18.5",
     "zod": "^4.4.0",
     "zustand": "^5.0.0"
   },

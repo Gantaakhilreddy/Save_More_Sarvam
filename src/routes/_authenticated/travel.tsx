@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ConfirmButton } from "@/components/life/confirm-action";
-import { Check } from "lucide-react";
+import { Check, Plane } from "lucide-react";
 import { useState } from "react";
-import { Badge, Button, DoneCheck, Field, PageHead, Sample, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, DoneCheck, Field, Sample, TextArea, TextInput } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { createTrip, createTripItem, deleteTrip, deleteTripItem, toggleTripItem, updateTrip } from "@/lib/lifeos/api";
 import { formatMoney } from "@/lib/lifeos/logic";
@@ -25,7 +26,13 @@ function TravelPage() {
 
   return (
     <div>
-      <PageHead title={t("travel.title")} lede={t("travel.lede")} />
+      <SectionIntro
+        icon={Plane}
+        badge="Trip Planner"
+        title={t("travel.title")}
+        description="Plan upcoming trips in one place with dates, budgets, packing checklists, daily itineraries, and travel document lists."
+        tone="coral"
+      />
       <form
         className="grid gap-3 rounded-2xl bg-card p-5 shadow-card md:grid-cols-2"
         onSubmit={(e) => {

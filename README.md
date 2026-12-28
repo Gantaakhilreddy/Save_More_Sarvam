@@ -2,7 +2,7 @@
 
 Your personal life and money operating system — powered exclusively by **Sarvam AI** with full **10-language Indian multilingual support**.
 
-LifeOS unifies your day, tasks, projects, calendar, memory, documents, automated salary & expense ledger, savings goals, bills, habits, travel plans, contacts, email drafts, automations, and personal analytics in one interconnected web app.
+LifeOS unifies your day, tasks, projects, calendar, memory, documents, automated salary & expense ledger, savings goals, bills, habits, travel plans, contacts, email drafts, and personal analytics in one interconnected web app.
 
 
 ---
@@ -22,42 +22,23 @@ LifeOS unifies your day, tasks, projects, calendar, memory, documents, automated
   - **Purchase Affordability & Necessity Check**: Deterministic safe-to-spend math combined with AI necessity evaluation (AI never overrides financial calculations).
   - **Savings Goals & Budgets**: Visual progress bars, goal contributions without double-counting, category budget alerts, unusual expense detection, recurring bills with paid/unpaid lifecycle (no double deduction), month selector, transaction edit/delete audit logs, and RFC-safe CSV export.
 - **Goals, Habits, Travel & Analytics**: Milestone roadmaps, daily habit streaks, trip planning with packing/itinerary/budget lists, and deterministic personal analytics.
-- **Automations, Contacts & Email Drafts**: Contact Book for recipient/tone/signature resolution, scheduled checks, and Gmail/Outlook pre-filled draft generation with honest status tracking (`drafted` → `opened` → `user_confirmed_sent`).
+- **Contacts & Email Drafts**: Contact Book for recipient/tone/signature resolution and Gmail/Outlook pre-filled draft generation via the AI Assistant with honest status tracking (`drafted` → `opened` → `user_confirmed_sent`).
 - **Admin AI Usage Dashboard**: Developer/admin-only telemetry tracking model usage, tokens, latency, errors, and estimated cost (`/admin`).
 
 ---
 
-<<<<<<< HEAD
-## AI Studio: Voice Agents, Content Studio & Cowork
+## AI Studio: Voice Agents
 
-LifeOS now includes three dedicated **AI Studio** workspaces in the main navigation:
-
-### 1. Voice Agents (`/voice-agents`)
+### Voice Agents (`/voice-agents`)
 Build, deploy, and test autonomous conversational voice agents across all 10 Indian languages:
 - Configure agent name, persona/instructions, primary language, Bulbul v4 Flash voice speaker, allowed LifeOS capabilities (`tasks`, `calendar`, `money`, `reminders`, `memory`, `email`), and optional external Samvaad App ID.
 - Toggle **Draft / Deployed** status with persistent `voice_agents` and `voice_agent_logs` storage.
 - Built-in **Live Test Console** supporting both text and microphone turns (`Saaras v4` STT → `sarvam-105b` tool calling → `Bulbul v4 Flash` TTS).
 - Outbound phone calling via `POST /api/ai/voice-agent` requires `SARVAM_VOICE_AGENTS_API_KEY` and explicit user authorization confirmation.
 
-### 2. Content Studio (`/content-studio`)
-Multilingual audio generation, scripting, dubbing, and voice persona studio:
-- **Voiceover Audio**: Turn daily briefings, notes, document summaries, or scripts into playable & downloadable WAV audio via `bulbul:v4-flash` (`POST /api/ai/content-studio`) across all 10 Indian languages.
-- **Script & Translate**: Draft spoken-friendly narration scripts with `sarvam-105b-conversations` or translate directly with `mayura:v1` / `sarvam-translate:v1`, then send straight to Voiceover Audio.
-- **Video & Audio Dubbing**: Upload media (up to 20 MB) to submit multilingual dubbing jobs via `/dubbing/jobs` with persistent job history (`content_audio_jobs`). *(Requires an enabled dubbing endpoint on your Sarvam account; unavailable jobs are logged honestly as `error`.)*
-- **Voice Personas & Cloning Profiles**: Save target language persona profiles in `studio_projects`. *(Built-in Bulbul v4 Flash personas work out of the box; custom acoustic voice cloning requires manual enrollment in Sarvam Content Studio.)*
-
-### 3. Cowork (`/cowork`)
-Autonomous multi-step AI workflow agents that plan and execute real LifeOS actions with approval gating:
-- Describe any multi-step goal (e.g., *"Prepare for my monthly budget review and remind me to pay upcoming bills"*).
-- Sarvam 105B decomposes the goal into concrete executable backend tool steps (`create_task`, `create_reminder`, `save_memory`, `create_event`, `draft_email`) saved in `ai_workflows` as `awaiting_approval`.
-- Review, toggle individual steps, and click **Approve & Execute** — real tasks, reminders, events, notes, and email drafts are persisted directly to the database with per-step completion status and audit logging (`ai_audit_logs`).
-
 ---
 
 ## AI Bill Scanning & Natural-Language Auto-Amount Detection
-=======
-## AI Bill Scanning & Natural-Language Auto-Amount Detection.
->>>>>>> 6454dbdc892b6942699845701c6dc59c92e71fb6
 
 Both the **AI Assistant** and the **Money → Scan Bill / Camera** modal share the same persistent backend pipeline (`bill_extractions`, `documents`, `transactions`):
 
@@ -111,14 +92,12 @@ All AI calls pass through a centralized server-side gateway (`src/lib/lifeos/sar
 | Long-document reasoning | `deepseekv4.1-flash-1017` | Internal gateway routing |
 | Structured decisions & routing | `sarvam-prism` | `POST /api/ai/decide` |
 | Speech-to-Text | `saaras:v4` | `POST /api/ai/transcribe` |
-| Text-to-Speech & spoken briefings | `bulbul:v4-flash` | `POST /api/ai/speak`, `POST /api/ai/content-studio` |
+| Text-to-Speech & spoken briefings | `bulbul:v4-flash` | `POST /api/ai/speak` |
 | Polished voice dictation | Dictate | `POST /api/ai/dictate` |
 | Translation (conversational / formal) | `mayura:v1` / `sarvam-translate:v1` | `POST /api/ai/translate` |
 | Document parsing & extraction | `sarvam-vision-v1` | `POST /api/ai/document` |
 | Semantic search embeddings | `embeddinggemma-2` | `POST /api/ai/embeddings` |
 | Voice Agents (build, deploy & phone/in-app turns) | Sarvam Voice Agents + `saaras:v4` / `sarvam-105b` / `bulbul:v4-flash` | `POST /api/ai/voice-agent` (`/voice-agents`) |
-| Content Studio (voiceovers, dubbing, scripts & voice personas) | `bulbul:v4-flash` + `/dubbing/jobs` + `sarvam-105b-conversations` + `mayura:v1` | `POST /api/ai/content-studio` (`/content-studio`) |
-| Cowork (autonomous multi-step task & workflow agents) | `sarvam-105b-conversations` + approval-gated LifeOS tools | `planCoworkWorkflow` / `approveAndRunWorkflow` (`/cowork`) |
 
 ---
 

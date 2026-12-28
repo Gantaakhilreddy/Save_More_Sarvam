@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Calendar, Clock, FileText, ListChecks, Mail, SlidersHorizontal, Sparkles, Target } from "lucide-react";
+import { ArrowRight, Calendar, Clock, FileText, ListChecks, Mail, PiggyBank, SlidersHorizontal, Sparkles, Target, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SectionIntro } from "@/components/life/section-intro";
 import { Badge, Button, Card, Modal, Sample } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { AudioPlayerControls } from "@/components/life/voice-controls";
 import { rewriteBriefing, setWidgets } from "@/lib/lifeos/api";
+import { computeAccountBalances } from "@/lib/lifeos/finance";
 import { composeBriefing, dayKeyOf, formatMoney, formatWhen, hourIn, todayKey, WIDGETS } from "@/lib/lifeos/logic";
 import { commit, useLife } from "@/lib/lifeos/store";
 
@@ -56,22 +58,25 @@ function Home() {
   const openTasks = ws.tasks.filter((t) => t.status !== "done" && t.mine);
   const activeGoals = ws.goals.filter((g) => g.status === "active");
   const nextEvent = [...eventsToday].sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  const moneyCurrency = ws.financeConfig.currency || ws.profile.currency || "INR";
+  const moneyBalances = computeAccountBalances(ws.transactions, moneyCurrency);
 
   return (
     <div className="workspace-home">
-      <div className="home-heading flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="home-eyebrow">{t("nav.section.workspace")}</p>
-          <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">
-            {ws.profile.preferredName ? `${t("home.title")} · ${ws.profile.preferredName}` : t("home.title")}
-          </h1>
-          <p className="mt-2 text-sm text-muted">{dateLabel}{now && <> · <span className="num">{formatWhen(now.toISOString(), tz, locale, { hour: "numeric", minute: "2-digit" })}</span></>}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button intent="quiet" onClick={() => { setLocal(shown); setArrange(true); }}><SlidersHorizontal className="size-4" />{t("home.customize")}</Button>
-          <Link to="/assistant" className="home-primary"><Sparkles className="size-4" />{t("nav.assistant")}</Link>
-        </div>
-      </div>
+      <SectionIntro
+        icon={Sparkles}
+        badge={dateLabel || t("nav.section.workspace")}
+        title={ws.profile.preferredName ? `${t("home.title")} · ${ws.profile.preferredName}` : t("home.title")}
+        description="Your daily snapshot in one place — check your savings, upcoming schedule, due tasks, reminders, bills, and goals at a glance."
+        tone="peri"
+        className="mb-4"
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Button intent="quiet" onClick={() => { setLocal(shown); setArrange(true); }}><SlidersHorizontal className="size-4" />{t("home.customize")}</Button>
+            <Link to="/assistant" className="home-primary"><Sparkles className="size-4" />{t("nav.assistant")}</Link>
+          </div>
+        }
+      />
 
       <div className="stagger mt-5 flex flex-wrap gap-2">
         <Link to="/assistant">
@@ -86,7 +91,7 @@ function Home() {
             {connectedCals > 0 ? `${connectedCals} calendar(s) linked` : "Link Google / Outlook"}
           </Badge>
         </Link>
-        <Link to="/automations">
+        <Link to="/assistant">
           <Badge tone={pendingDrafts > 0 ? "accent" : "neutral"} className="cursor-pointer px-3 py-1 transition-opacity hover:opacity-80">
             <Mail className="size-3" />
             {pendingDrafts > 0 ? `${pendingDrafts} email draft(s) ready` : "Auto email drafting"}
@@ -145,6 +150,50 @@ function Home() {
           </div>
         </section>
       ) : null}
+
+      {/* Vibrant Fundie Savings & Momentum Hero Strip */}
+      <section className="stagger mt-6 grid gap-4 md:grid-cols-12" aria-label="Savings and momentum">
+        <Link to="/money" className="fundie-hero-lime flex flex-col justify-between p-5 md:col-span-7">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0c3b19]/85">
+                <PiggyBank className="size-3.5" /> Total Savings
+              </p>
+              <p className="mt-1.5 font-display text-4xl font-bold leading-none num">
+                {formatMoney(moneyBalances.savingsMinor, moneyCurrency, locale)}
+              </p>
+            </div>
+            <span className="fundie-wobble grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-[#c23b8f] bg-gradient-to-br from-[#ffaae1] to-[#ff66c0] text-[#45062c] shadow-[0_4px_0_#b22a7b]">
+              <TrendingUp className="size-6 stroke-[2.6]" />
+            </span>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+            <span className="rounded-full bg-[#0d2b15]/15 px-3 py-1 text-[#092411]">
+              Available: {formatMoney(moneyBalances.mainMinor, moneyCurrency, locale)}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-3 py-1 text-[#0c3316]">
+              Open Savings Hub <ArrowRight className="size-3.5" />
+            </span>
+          </div>
+        </Link>
+
+        <Link to="/goals" className="fundie-hero-sun flex flex-col justify-between p-5 md:col-span-5">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#664100]/80">
+              Goals & Streaks
+            </p>
+            <p className="mt-1.5 font-display text-3xl font-bold leading-tight text-[#3d2500] num">
+              {ws.savingsGoals.length + activeGoals.length} Active
+            </p>
+          </div>
+          <div className="mt-4 flex items-center justify-between text-xs font-extrabold text-[#472c00]">
+            <span>{ws.tasks.filter((tk) => tk.status === "done").length} tasks crushed</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/65 px-3 py-1">
+              View Goals <ArrowRight className="size-3.5" />
+            </span>
+          </div>
+        </Link>
+      </section>
 
       <section className="home-snapshot stagger mt-7" aria-label="Workspace snapshot">
         {[

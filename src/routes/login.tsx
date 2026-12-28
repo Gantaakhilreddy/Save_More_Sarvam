@@ -1,7 +1,9 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { Sparkles } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
 import { Mark } from "@/components/life/mark";
 import { Button, Field, TextInput } from "@/components/life/ui";
+import { WorkspaceIntro } from "@/components/life/workspace-intro";
 import { authClient, GROK_PROVIDERS, signIn } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
@@ -37,6 +39,7 @@ function friendlyAuthError(message: string | undefined, mode: "in" | "up"): stri
 }
 
 function LoginPage() {
+  const navigate = useNavigate();
   const { mode: initialMode } = Route.useSearch();
   const { user, isPending } = useCurrentUserState();
   const [mode, setMode] = useState<"in" | "up">(initialMode);
@@ -45,8 +48,9 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const redirectingRef = useRef(false);
 
-  if (!isPending && user) return <Navigate to="/home" />;
+  if (!isPending && user && !redirectingRef.current) return <Navigate to="/home" />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -90,12 +94,9 @@ function LoginPage() {
           /* ignore */
         }
       }
-      const session = await authClient.getSession();
-      if (!session.data?.user) {
-        setError("That account exists, but this browser did not keep the sign-in. Try once more.");
-        return;
-      }
-      window.location.assign("/home");
+      // Go straight to onboarding for new accounts or home for returning users — no extra getSession() or full reload.
+      redirectingRef.current = true;
+      await navigate({ to: mode === "up" ? "/onboarding" : "/home", replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't work. Try again.");
     } finally {
@@ -115,46 +116,67 @@ function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen bg-paper lg:grid-cols-2">
+    <main className="fundie-auth-shell grid min-h-screen lg:grid-cols-2">
       <WorkspaceIntro />
       <section className="login-panel flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-sm">
-          <Link to="/" className="mb-8 flex items-center gap-2 lg:hidden">
+        <div className="fundie-card animate-pop-in w-full max-w-md p-7 sm:p-9">
+          <Link to="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
             <Mark />
-            <span className="font-display text-xl">LifeOS</span>
+            <span className="font-display text-2xl font-bold tracking-tight">LifeOS</span>
           </Link>
-          <p className="home-eyebrow mb-2">Workspace access</p>
-          <h1 className="font-display text-4xl">{mode === "up" ? "Create your space" : "Welcome back"}</h1>
-          <p className="mt-2 text-sm text-muted">Use email and a password. Google and X are optional and open a separate window.</p>
-          <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-3">
+          <span className="fundie-pill-tag mb-3 inline-flex items-center gap-1.5">
+            <Sparkles className="size-3.5" />
+            Workspace access
+          </span>
+          <h1 className="font-display text-4xl font-bold tracking-tight">
+            {mode === "up" ? "Create your space" : "Welcome back"}
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            Fast setup with email and password. Google and X are optional.
+          </p>
+          <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-3.5">
             {mode === "up" ? (
               <Field label="Name">
-                <TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
+                <TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="What should we call you?" required />
               </Field>
             ) : null}
             <Field label="Email">
-              <TextInput type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+              <TextInput type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required />
             </Field>
             <Field label="Password">
-              <TextInput type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "up" ? "new-password" : "current-password"} required minLength={8} />
+              <TextInput type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="At least 8 characters" required minLength={8} />
             </Field>
-            {error ? <p className="text-sm text-danger" role="alert">{error}</p> : null}
-            <Button type="submit" intent="primary" className="w-full" disabled={busy}>{busy ? "Please wait…" : mode === "up" ? "Create account" : "Sign in"}</Button>
+            {error ? <p className="rounded-2xl bg-danger/10 px-3.5 py-2 text-sm font-medium text-danger" role="alert">{error}</p> : null}
+            <Button type="submit" intent="lime" className="h-12 w-full text-base font-bold" disabled={busy}>
+              {busy ? (
+                <span className="inline-flex items-center gap-2">
+                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  {mode === "up" ? "Creating account…" : "Signing in…"}
+                </span>
+              ) : mode === "up" ? "Create account" : "Sign in"}
+            </Button>
           </form>
-          <div className="mt-6 space-y-2">
-            {GROK_PROVIDERS.map((p) => (
-              <Button key={p.providerId} intent="quiet" className="w-full" type="button" disabled={busy} onClick={() => void provider(p.providerId)}>
-                Continue with {p.label}
-              </Button>
-            ))}
-          </div>
-          <button type="button" className="mt-4 text-sm text-muted" onClick={() => { setMode(mode === "up" ? "in" : "up"); setError(""); }}>
+          {GROK_PROVIDERS.length > 0 ? (
+            <div className="mt-5 space-y-2">
+              {GROK_PROVIDERS.map((p) => (
+                <Button key={p.providerId} intent="quiet" className="w-full" type="button" disabled={busy} onClick={() => void provider(p.providerId)}>
+                  Continue with {p.label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          <button
+            type="button"
+            className="mt-5 block w-full rounded-full py-2 text-center text-sm font-semibold text-accent transition-colors hover:bg-accent-soft"
+            onClick={() => { setMode(mode === "up" ? "in" : "up"); setError(""); }}
+          >
             {mode === "up" ? "Already have an account? Sign in" : "New here? Create an account"}
           </button>
-          <p className="mt-6 text-xs text-muted">Password reset by email isn't connected. If you use Google or X, sign in that way.</p>
+          <p className="mt-4 text-center text-xs text-muted">
+            Password reset by email isn't connected. If you use Google or X, sign in that way.
+          </p>
         </div>
       </section>
     </main>
   );
 }
-import { WorkspaceIntro } from "@/components/life/workspace-intro";

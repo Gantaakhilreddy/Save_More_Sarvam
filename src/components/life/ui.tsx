@@ -5,13 +5,16 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAt
 import { cn } from "@/lib/utils";
 
 const buttonStyles = cva(
-  "motion-control btn-tactile inline-flex items-center justify-center gap-2 rounded-full font-medium disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+  "motion-control btn-tactile inline-flex items-center justify-center gap-2 rounded-full font-semibold disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
   {
     variants: {
       intent: {
-        primary: "btn-shine bg-accent text-accent-fg shadow-sm hover:shadow-md hover:brightness-105",
+        primary: "btn-shine bg-accent text-accent-fg shadow-[0_3px_0_rgba(53,68,184,0.45)] hover:shadow-[0_5px_0_rgba(53,68,184,0.45)] hover:brightness-105 active:translate-y-[2px]",
+        lime: "btn-shine border-2 border-[#25b559] bg-gradient-to-b from-[#8cff88] to-[#3ee475] text-[#0d2d15] shadow-[0_4px_0_#1f9849] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#1f9849]",
+        sun: "btn-shine border-2 border-[#dc9d14] bg-gradient-to-b from-[#ffeb7f] to-[#ffc838] text-[#452b00] shadow-[0_4px_0_#c4860a] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#c4860a]",
+        pink: "btn-shine border-2 border-[#d9469f] bg-gradient-to-b from-[#ff9fdc] to-[#f45cb6] text-[#44092d] shadow-[0_4px_0_#b93182] hover:brightness-105 active:translate-y-[2px]",
         ink: "btn-shine bg-ink text-paper shadow-sm hover:shadow-md hover:opacity-95",
-        quiet: "border border-line/70 bg-card text-ink shadow-card hover:border-accent/40 hover:bg-paper active:bg-line",
+        quiet: "border-2 border-line bg-card text-ink shadow-[0_2px_0_rgba(68,86,180,0.08)] hover:border-accent/50 hover:bg-paper active:translate-y-[1px]",
         ghost: "bg-transparent text-ink hover:bg-ink/6",
         danger: "bg-danger text-danger-fg shadow-sm hover:brightness-105 hover:shadow-md",
       },
@@ -57,15 +60,20 @@ export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea {...props} className={cn(control, "h-auto min-h-28 py-2.5 leading-relaxed", props.className)} />;
 }
 
-export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cn(control, props.className)} />;
+export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      {...props}
+      className={cn(control, "h-auto py-2.5 leading-normal", className)}
+    />
+  );
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <section
       className={cn(
-        "rounded-2xl border border-line/65 bg-card p-5 shadow-card transition-[box-shadow,transform,border-color] duration-300 ease-out",
+        "rounded-[24px] border-2 border-line/80 bg-card p-5 shadow-card transition-[box-shadow,transform,border-color] duration-300 ease-out",
         className,
       )}
     >
@@ -146,10 +154,10 @@ export function Modal({
 
 export function PageHead({ title, lede, action }: { title: string; lede?: string; action?: ReactNode }) {
   return (
-    <div className="page-heading mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+    <div className="fundie-card page-heading mb-6 flex flex-wrap items-center justify-between gap-4 border-accent/25 bg-gradient-to-br from-accent-soft/65 via-card to-card p-5 sm:p-6">
       <div>
-        <h1 className="font-display text-3xl leading-tight sm:text-4xl">{title}</h1>
-        {lede ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">{lede}</p> : null}
+        <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{title}</h1>
+        {lede ? <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">{lede}</p> : null}
       </div>
       {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
     </div>

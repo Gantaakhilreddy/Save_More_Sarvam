@@ -16,8 +16,8 @@ function Authenticated() {
   const refresh = useLife((s) => s.refresh);
 
   useEffect(() => {
-    if (user) void refresh();
-  }, [user?.id, refresh]);
+    if (user && (!ws || ws.profile.userId !== user.id)) void refresh();
+  }, [user?.id, ws?.profile.userId, refresh]);
 
   if (isPending || (user && !ws && (pending || !error))) {
     return <WorkspaceSkeleton />;
@@ -26,9 +26,9 @@ function Authenticated() {
   if (!ws) {
     return (
       <main className="grid min-h-screen place-items-center bg-paper px-6 text-center">
-        <div>
+        <div className="fundie-card p-8">
           <p className="text-muted">{error || "Could not open your workspace."}</p>
-          <Button className="mt-4" onClick={() => void refresh()}>Try again</Button>
+          <Button intent="lime" className="mt-4" onClick={() => void refresh()}>Try again</Button>
         </div>
       </main>
     );

@@ -67,6 +67,7 @@ import {
   upsertDocumentEmbeddings,
 } from "@/lib/lifeos/data.server";
 import { analyzeUploadedBill } from "@/lib/lifeos/bills.server";
+import { analyzeLoanAndRules, type LoanType } from "@/lib/lifeos/emi-planner";
 import {
   detectLanguage,
   detectRequestedResponseLanguage,
@@ -140,6 +141,11 @@ const TOOL_RISK: Record<string, RiskLevel> = {
   get_bills_summary: "read",
   calculate_cashflow: "read",
   calculate_affordability: "read",
+  analyze_loan_emi: "read",
+  audit_bill_fees: "read",
+  check_impulse_purchase: "read",
+  optimize_credit_card: "read",
+  analyze_company_filing: "read",
   propose_schedule: "read",
   create_task: "low",
   complete_task: "low",
@@ -171,6 +177,11 @@ const TOOL_STATUS: Record<string, string> = {
   get_bills_summary: "Checking upcoming and overdue bills…",
   calculate_cashflow: "Calculating cash flow deterministically…",
   calculate_affordability: "Checking affordability safely…",
+  analyze_loan_emi: "Running EMI & 5-rule borrowing analysis…",
+  audit_bill_fees: "Checking bill for extra charges & GST errors…",
+  check_impulse_purchase: "Checking if you should buy now or wait…",
+  optimize_credit_card: "Comparing your saved cards for best cashback…",
+  analyze_company_filing: "Checking company report metrics & red flags…",
   create_task: "Adding task…",
   complete_task: "Marking task done…",
   create_event: "Adding calendar event…",
@@ -202,6 +213,11 @@ const tools: SarvamToolDef[] = [
   { type: "function", function: { name: "get_bills_summary", description: "Deterministic summary of upcoming, due-soon, and overdue bills, total unpaid commitments, and monthly subscription burn. Always use this for bill questions.", parameters: { type: "object", properties: {} } } },
   { type: "function", function: { name: "calculate_cashflow", description: "Deterministic backend calculation of monthly income, expenses, savings rate, safe-to-spend, and budget utilization. Always use this instead of doing math yourself.", parameters: { type: "object", properties: { month: { type: "string", description: "YYYY-MM (optional)" } } } } },
   { type: "function", function: { name: "calculate_affordability", description: "Check deterministically whether a purchase fits inside safe-to-spend for this month.", parameters: { type: "object", properties: { amount: { type: "string" } }, required: ["amount"] } } },
+  { type: "function", function: { name: "analyze_loan_emi", description: "Deterministic EMI calculator and 5-rule borrowing engine (30% core EMI, 40% total EMI, 20-30-40 home rule, 20/4/10 car rule, FOIR). Always use this for home loan, car loan, EMI, or max loan questions.", parameters: { type: "object", properties: { loan_type: { type: "string", enum: ["home", "car", "personal", "education", "business", "credit_card", "custom"] }, asset_or_loan_amount: { type: "number" }, annual_interest_rate: { type: "number" }, tenure_months: { type: "number" }, down_payment: { type: "number" }, existing_emis: { type: "number" } }, required: ["loan_type", "asset_or_loan_amount"] } } },
+  { type: "function", function: { name: "audit_bill_fees", description: "Bill Checker: recalculate a pasted bill/SMS/receipt to detect hidden charges, service fees, GST errors, duplicate items, and rounding mismatches, and draft a polite dispute message.", parameters: { type: "object", properties: { merchant: { type: "string" }, raw_text: { type: "string" }, original_total: { type: "number" } }, required: ["raw_text"] } } },
+  { type: "function", function: { name: "check_impulse_purchase", description: "Buy or Wait?: evaluate whether a purchase or EMI is affordable against the user's real income, savings, reserve, and 30%/40% EMI guidelines.", parameters: { type: "object", properties: { item_name: { type: "string" }, amount: { type: "number" }, tenure_months: { type: "number" }, annual_rate_pct: { type: "number" } }, required: ["item_name", "amount"] } } },
+  { type: "function", function: { name: "optimize_credit_card", description: "Best Card Finder: compare the user's saved credit cards (never invents rates) to recommend the best cashback/rewards card for a purchase.", parameters: { type: "object", properties: { description: { type: "string" }, amount: { type: "number" }, category: { type: "string" }, is_international: { type: "boolean" } }, required: ["description", "amount"] } } },
+  { type: "function", function: { name: "analyze_company_filing", description: "Company Report Check: analyze user-provided NSE/BSE company filing text or reported metrics deterministically for revenue, profit, debt, cash flow, pledging, and auditor red flags (never fabricates filings or gives buy/sell advice).", parameters: { type: "object", properties: { company_name: { type: "string" }, ticker: { type: "string" }, period: { type: "string" }, filing_text: { type: "string" } }, required: ["company_name"] } } },
   { type: "function", function: { name: "create_task", description: "Create a task the user asked for.", parameters: { type: "object", properties: { title: { type: "string" }, notes: { type: "string" }, priority: { type: "string", enum: ["low", "med", "high"] }, due_at: { type: "string" } }, required: ["title"] } } },
   { type: "function", function: { name: "complete_task", description: "Mark an open task done.", parameters: { type: "object", properties: { id: { type: "number" }, title: { type: "string" } } } } },
   { type: "function", function: { name: "create_event", description: "Add a calendar event.", parameters: { type: "object", properties: { title: { type: "string" }, starts_at: { type: "string" }, ends_at: { type: "string" }, location: { type: "string" } }, required: ["title", "starts_at", "ends_at"] } } },
@@ -454,6 +470,150 @@ async function runTool(userId: string, name: string, a: Record<string, unknown>)
           remainingAfter: formatMoney(result.remainingAfterMinor, cur, ws.profile.locale),
           safeToSpendMinor: summary.safeToSpendMinor,
           ...result,
+        },
+      };
+    }
+    if (name === "analyze_loan_emi") {
+      const ws = await loadWorkspace(userId);
+      const cur = ws.financeConfig.currency || ws.profile.currency || "INR";
+      const month = monthKey(ws.profile.timezone);
+      const today = todayKey(ws.profile.timezone);
+      const summary = computeFinancialSummary({
+        transactions: ws.transactions.filter((t) => t.currency === cur),
+        budgets: ws.budgets.filter((b) => b.currency === cur),
+        bills: ws.bills.filter((b) => b.currency === cur),
+        currency: cur,
+        month,
+        today,
+      });
+      const balances = computeAccountBalances(ws.transactions, cur);
+      const toMaj = (m: number) => (cur === "JPY" ? m : m / 100);
+      const incomeMajor = toMaj(ws.financeConfig.monthlySalaryMinor || summary.incomeMinor);
+      const expensesMajor = toMaj(summary.expenseMinor);
+      const savingsMajor = toMaj(balances.savingsMinor);
+      const ltRaw = s(a.loan_type);
+      const loanType: LoanType = (["home", "car", "personal", "education", "business", "credit_card", "custom"].includes(ltRaw)
+        ? ltRaw
+        : "custom") as LoanType;
+      const defaultRate = loanType === "home" ? 8.5 : loanType === "car" ? 9.25 : loanType === "personal" ? 13.5 : 10;
+      const defaultTenure = loanType === "home" ? 240 : loanType === "car" ? 48 : 36;
+      const assetAmt = n(a.asset_or_loan_amount);
+      const downAmt = Number.isFinite(n(a.down_payment)) && n(a.down_payment) > 0
+        ? n(a.down_payment)
+        : loanType === "home" || loanType === "car"
+          ? assetAmt * 0.2
+          : 0;
+      const result = analyzeLoanAndRules({
+        loanType,
+        monthlyIncome: incomeMajor,
+        assetOrLoanAmount: assetAmt,
+        annualInterestRate: Number.isFinite(n(a.annual_interest_rate)) && n(a.annual_interest_rate) >= 0 ? n(a.annual_interest_rate) : defaultRate,
+        tenureMonths: Number.isFinite(n(a.tenure_months)) && n(a.tenure_months) > 0 ? n(a.tenure_months) : defaultTenure,
+        downPayment: downAmt,
+        existingEmis: Number.isFinite(n(a.existing_emis)) ? Math.max(0, n(a.existing_emis)) : 0,
+        creditCardMinDues: 0,
+        monthlyExpenses: expensesMajor,
+        currentSavings: savingsMajor,
+      });
+      await logAiAudit(userId, name, risk, "ok", `${loanType} ${assetAmt}`);
+      return {
+        sentence: "",
+        mutated: false,
+        risk,
+        data: {
+          note: "Deterministic EMI & 5-rule borrowing engine output. Use these exact numbers; never guarantee loan approval.",
+          currency: cur,
+          monthlyEmi: result.monthlyEmi,
+          totalInterest: result.totalInterest,
+          totalRepayment: result.totalRepayment,
+          recommendedMaxEmi: result.recommendedMaxEmi,
+          recommendedMaxLoan: result.recommendedMaxLoan,
+          recommendedTenureMonths: result.recommendedTenureMonths,
+          affordabilityScore: result.affordabilityScore,
+          foirPct: result.foirPct,
+          additionalSavingsNeeded: result.additionalSavingsNeeded,
+          rules: result.rules.map((r) => ({ title: r.title, status: r.status, currentPct: r.currentPct, limitPct: r.limitPct, passed: r.passed, summary: r.summary, recommendation: r.recommendation })),
+          disclaimer: result.disclaimer,
+        },
+      };
+    }
+    if (name === "audit_bill_fees") {
+      const { analyzeBillAuditData } = await import("@/lib/lifeos/fin-intel.server");
+      const res = await analyzeBillAuditData(userId, {
+        merchant: s(a.merchant),
+        rawText: s(a.raw_text),
+        originalTotal: Number.isFinite(n(a.original_total)) && n(a.original_total) > 0 ? n(a.original_total) : undefined,
+        sourceKind: "text",
+      });
+      await logAiAudit(userId, name, risk, res.ok ? "ok" : "error", s(a.merchant));
+      if (!res.ok) return { sentence: res.error, mutated: false, risk, data: { error: res.error } };
+      return {
+        sentence: "",
+        mutated: true,
+        risk,
+        data: {
+          note: "Bill & Fee Hunter deterministic audit saved. Present exact amounts and issues clearly; offer the polite complaint draft if excess > 0.",
+          report: res.report,
+        },
+      };
+    }
+    if (name === "check_impulse_purchase") {
+      const { runImpulseCheckData } = await import("@/lib/lifeos/fin-intel.server");
+      const res = await runImpulseCheckData(userId, {
+        itemName: s(a.item_name),
+        amount: n(a.amount),
+        tenureMonths: Number.isFinite(n(a.tenure_months)) ? n(a.tenure_months) : 0,
+        annualRatePct: Number.isFinite(n(a.annual_rate_pct)) ? n(a.annual_rate_pct) : 0,
+      });
+      await logAiAudit(userId, name, risk, res.ok ? "ok" : "error", `${s(a.item_name)} ${n(a.amount)}`);
+      if (!res.ok) return { sentence: res.error, mutated: false, risk, data: { error: res.error } };
+      return {
+        sentence: "",
+        mutated: true,
+        risk,
+        data: {
+          note: "Impulse Guard deterministic evaluation. Distinguish guidelines (30%/40% EMI) from mandatory rules.",
+          check: res.check,
+          guidelines: res.guidelines,
+        },
+      };
+    }
+    if (name === "optimize_credit_card") {
+      const { recommendCardData } = await import("@/lib/lifeos/fin-intel.server");
+      const res = await recommendCardData(userId, {
+        description: s(a.description),
+        amount: n(a.amount),
+        category: s(a.category) || undefined,
+        isInternational: Boolean(a.is_international),
+      });
+      await logAiAudit(userId, name, risk, "ok", `${s(a.description)} ${n(a.amount)}`);
+      return {
+        sentence: "",
+        mutated: false,
+        risk,
+        data: {
+          note: "Bachat Saathi deterministic recommendation using ONLY user-saved card rules. Never invent cashback rates.",
+          ...res,
+        },
+      };
+    }
+    if (name === "analyze_company_filing") {
+      const { analyzeCompanyFilingData } = await import("@/lib/lifeos/fin-intel.server");
+      const res = await analyzeCompanyFilingData(userId, {
+        companyName: s(a.company_name),
+        ticker: s(a.ticker) || undefined,
+        period: s(a.period) || undefined,
+        filingText: s(a.filing_text) || undefined,
+      });
+      await logAiAudit(userId, name, risk, res.ok ? "ok" : "error", s(a.company_name));
+      if (!res.ok) return { sentence: res.error, mutated: false, risk, data: { error: res.error } };
+      return {
+        sentence: "",
+        mutated: true,
+        risk,
+        data: {
+          note: "Bhav deterministic filing check. Never fabricate metrics or give buy/sell advice.",
+          analysis: res.analysis,
         },
       };
     }

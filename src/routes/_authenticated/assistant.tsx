@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FileText, Mail, Mic, Paperclip, Plus, Send, ShieldCheck, Square, Trash2, Volume2, X } from "lucide-react";
+import { FileText, Mail, Mic, Paperclip, Plus, Send, ShieldCheck, Sparkles, Square, Trash2, Volume2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BillProposalCard } from "@/components/life/bill-proposal-card";
 import { EmailDraftCard } from "@/components/life/email-draft-card";
 import { useI18n } from "@/components/life/i18n-provider";
 import { LanguageSelector } from "@/components/life/language-selector";
-import { Badge, Button, PageHead, ThinkingDots } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, ThinkingDots } from "@/components/life/ui";
 import { getBearerToken } from "@/lib/auth/client";
 import { applyProposal, confirmDelete, deleteConversation, listMessages, undoCreated } from "@/lib/lifeos/api";
 import { detectLanguage, toSarvamLanguageCode } from "@/lib/lifeos/i18n";
@@ -372,9 +373,12 @@ function Assistant() {
       </aside>
 
       <section className="flex min-h-[72vh] flex-col">
-        <PageHead
+        <SectionIntro
+          icon={Sparkles}
+          badge="Personal AI Assistant"
           title={t("assistant.title")}
-          lede={t("assistant.lede")}
+          description="Ask about your own spending, bills, tasks, calendar, or goals in any of 10 Indian languages. You can also speak, upload receipts, check extra fees, or draft emails."
+          tone="peri"
           action={
             <div className="flex flex-wrap items-center gap-2">
               <LanguageSelector
@@ -385,7 +389,6 @@ function Assistant() {
                 ariaLabel={t("assistant.replyLanguage")}
               />
               <Badge tone="good"><ShieldCheck className="size-3" /> Personal-only</Badge>
-              <Badge tone="accent" className="num">{ws.aiUsed} / {ws.plan.aiDaily}</Badge>
             </div>
           }
         />

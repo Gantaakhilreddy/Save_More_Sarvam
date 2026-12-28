@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpDown, Check, Filter, Plus, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Badge, Button, DoneCheck, Empty, Field, Modal, PageHead, Priority, Sample, Select, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, DoneCheck, Empty, Field, Modal, Priority, Sample, Select, TextArea, TextInput } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { ConfirmAction } from "@/components/life/confirm-action";
 import { Collapse } from "@/components/life/collapse";
@@ -277,16 +278,19 @@ function TasksPage() {
 
   return (
     <div>
-      <PageHead
+      <SectionIntro
+        icon={Check}
+        badge="To-Do & Habits"
         title={t("tasks.title")}
-        lede={t("tasks.lede")}
+        description="Organize your to-dos in list, board, or calendar view with priorities, due dates, and subtasks. Completed tasks flash green and smoothly move to the bottom."
+        tone="lime"
         action={
           <>
             <Button intent="quiet" aria-expanded={showFilters} aria-controls="task-filters" onClick={() => setShowFilters((v) => !v)}>
               <Filter className="size-4" />
               {t("common.filter")}
             </Button>
-            <Button intent="primary" onClick={() => { setEditing(null); setForm(EMPTY); setOpen(true); }}>
+            <Button intent="lime" onClick={() => { setEditing(null); setForm(EMPTY); setOpen(true); }}>
               <Plus className="size-4" />
               {t("tasks.newTask")}
             </Button>

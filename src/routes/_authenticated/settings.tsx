@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Calendar, Mail, Sparkles } from "lucide-react";
+import { Calendar, Mail, Settings, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, Card, Field, PageHead, Select, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, Card, Field, Select, TextArea, TextInput } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { LanguageSelector } from "@/components/life/language-selector";
 import { signOut } from "@/lib/auth/client";
@@ -36,7 +37,13 @@ function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHead title={t("settings.title")} lede={t("settings.lede")} />
+      <SectionIntro
+        icon={Settings}
+        badge="Preferences"
+        title={t("settings.title")}
+        description="Customize your profile, currency, theme, display language across 10 Indian languages, linked calendars, household sharing, and data exports."
+        tone="violet"
+      />
 
       <Card>
         <h2 className="mb-4 font-display text-2xl">{t("settings.profile")}</h2>
@@ -130,19 +137,20 @@ function SettingsPage() {
             </div>
             <div className="flex items-center gap-2">
               <Badge tone="good">Ready</Badge>
-              <Link to="/automations"><Button size="sm" intent="quiet">Open drafts</Button></Link>
+              <Link to="/assistant"><Button size="sm" intent="quiet">Open assistant</Button></Link>
             </div>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-4 text-sm">
-          <Link to="/billing" className="text-accent hover:underline">Plans and limits</Link>
-          {p.isAdmin ? <Link to="/admin" className="text-accent hover:underline">Admin</Link> : null}
-        </div>
+        {p.isAdmin ? (
+          <div className="mt-4 flex flex-wrap gap-4 text-sm">
+            <Link to="/admin" className="text-accent hover:underline">Admin</Link>
+          </div>
+        ) : null}
       </Card>
 
       <Card>
         <h2 className="mb-3 font-display text-2xl">Household</h2>
-        {p.planId !== "family" ? <p className="text-sm text-muted">Shared calendars need the Family plan. Switching plans does not charge you.</p> : p.householdId ? (
+        {p.householdId ? (
           <div className="text-sm">
             <p>{p.householdName} · code {p.householdCode} · {p.householdMembers} people</p>
             <Button className="mt-3" intent="quiet" onClick={() => void commit(() => leaveHousehold(), "Left household")}>Leave</Button>

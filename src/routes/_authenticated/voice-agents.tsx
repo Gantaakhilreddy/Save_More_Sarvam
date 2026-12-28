@@ -15,7 +15,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useI18n } from "@/components/life/i18n-provider";
-import { Badge, Button, Card, Empty, Field, Modal, PageHead, Select, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, Card, Empty, Field, Modal, Select, TextArea, TextInput } from "@/components/life/ui";
 import { getBearerToken } from "@/lib/auth/client";
 import {
   createVoiceAgent,
@@ -312,9 +313,12 @@ function VoiceAgentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHead
+      <SectionIntro
+        icon={Bot}
+        badge="Voice Assistants"
         title={t("nav.voiceAgents")}
-        lede="Build, deploy, and test autonomous conversational voice agents in 10 Indian languages with Saaras STT, 105B tool calling, and Bulbul TTS."
+        description="Create and talk to custom voice helpers in your preferred language. Choose a voice, decide what they can help with, and test conversations right here."
+        tone="violet"
         action={
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={voiceCallingConfigured ? "good" : "warn"}>

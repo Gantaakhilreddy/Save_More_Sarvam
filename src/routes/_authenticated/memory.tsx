@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Archive, RotateCcw, Trash2 } from "lucide-react";
+import { Archive, BookOpen, RotateCcw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmButton } from "@/components/life/confirm-action";
-import { Badge, Button, Empty, Field, Modal, PageHead, Sample, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, Empty, Field, Modal, Sample, TextArea, TextInput } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { createMemory, deleteMemory, restoreMemory, setMemoryArchive, summarizeMemory, trashMemory, updateMemory } from "@/lib/lifeos/api";
 import { commit, useLife } from "@/lib/lifeos/store";
@@ -42,10 +43,13 @@ function MemoryPage() {
 
   return (
     <div>
-      <PageHead
+      <SectionIntro
+        icon={BookOpen}
+        badge="Personal Notes"
         title={t("memory.title")}
-        lede={t("memory.lede")}
-        action={<Button intent="primary" onClick={() => { setEditing(null); setForm({ title: "", body: "", folder: "Inbox", tags: "", pinned: false }); setOpen(true); }}>{t("memory.newNote")}</Button>}
+        description="Save ideas, meeting notes, and important details in organized folders with tags and pinning. Summarize long notes with AI or recover items from trash anytime."
+        tone="pink"
+        action={<Button intent="pink" onClick={() => { setEditing(null); setForm({ title: "", body: "", folder: "Inbox", tags: "", pinned: false }); setOpen(true); }}>{t("memory.newNote")}</Button>}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">

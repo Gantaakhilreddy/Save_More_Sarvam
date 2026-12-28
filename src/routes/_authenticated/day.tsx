@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CalendarClock, ChevronLeft, ChevronRight, GripVertical, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, PageHead, Sample } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, Sample } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { applyProposal, scheduleTask } from "@/lib/lifeos/api";
 import { dayKeyOf, formatWhen, hourIn, shiftDay, todayKey, zonedToUtc } from "@/lib/lifeos/logic";
@@ -50,12 +51,15 @@ function DayPage() {
 
   return (
     <div>
-      <PageHead
+      <SectionIntro
+        icon={CalendarClock}
+        badge="Daily Timeline"
         title={t("day.title")}
-        lede={t("day.lede")}
+        description="See your day hour by hour alongside your synced calendar events. Drag or tap tasks into open time slots, or auto-plan your highest-priority work."
+        tone="sun"
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <Button intent="primary" onClick={() => setPlanOpen((v) => !v)}>
+            <Button intent="sun" onClick={() => setPlanOpen((v) => !v)}>
               <Sparkles className="size-4" />
               {t("day.autoPlan")}
             </Button>

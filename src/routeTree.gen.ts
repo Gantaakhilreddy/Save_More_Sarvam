@@ -16,11 +16,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
-import { Route as AuthenticatedAutomationsRouteImport } from './routes/_authenticated/automations'
-import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
-import { Route as AuthenticatedContentStudioRouteImport } from './routes/_authenticated/content-studio'
-import { Route as AuthenticatedCoworkRouteImport } from './routes/_authenticated/cowork'
 import { Route as AuthenticatedDayRouteImport } from './routes/_authenticated/day'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
 import { Route as AuthenticatedGoalsRouteImport } from './routes/_authenticated/goals'
@@ -33,7 +29,6 @@ import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedTravelRouteImport } from './routes/_authenticated/travel'
 import { Route as AuthenticatedVoiceAgentsRouteImport } from './routes/_authenticated/voice-agents'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
-import { Route as ApiAiContentStudioRouteImport } from './routes/api/ai/content-studio'
 import { Route as ApiAiDecideRouteImport } from './routes/api/ai/decide'
 import { Route as ApiAiDictateRouteImport } from './routes/api/ai/dictate'
 import { Route as ApiAiDocumentRouteImport } from './routes/api/ai/document'
@@ -45,7 +40,6 @@ import { Route as ApiAiVisionRouteImport } from './routes/api/ai/vision'
 import { Route as ApiAiVoiceAgentRouteImport } from './routes/api/ai/voice-agent'
 import { Route as ApiAssistantStreamRouteImport } from './routes/api/assistant/stream'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiCronAutomationsRouteImport } from './routes/api/cron/automations'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,31 +75,9 @@ const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
   path: '/assistant',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedAutomationsRoute =
-  AuthenticatedAutomationsRouteImport.update({
-    id: '/automations',
-    path: '/automations',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
-  id: '/billing',
-  path: '/billing',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedContentStudioRoute =
-  AuthenticatedContentStudioRouteImport.update({
-    id: '/content-studio',
-    path: '/content-studio',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedCoworkRoute = AuthenticatedCoworkRouteImport.update({
-  id: '/cowork',
-  path: '/cowork',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedDayRoute = AuthenticatedDayRouteImport.update({
@@ -169,11 +141,6 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAiContentStudioRoute = ApiAiContentStudioRouteImport.update({
-  id: '/api/ai/content-studio',
-  path: '/api/ai/content-studio',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAiDecideRoute = ApiAiDecideRouteImport.update({
   id: '/api/ai/decide',
   path: '/api/ai/decide',
@@ -229,11 +196,6 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiCronAutomationsRoute = ApiCronAutomationsRouteImport.update({
-  id: '/api/cron/automations',
-  path: '/api/cron/automations',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -242,11 +204,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
-  '/automations': typeof AuthenticatedAutomationsRoute
-  '/billing': typeof AuthenticatedBillingRoute
   '/calendar': typeof AuthenticatedCalendarRoute
-  '/content-studio': typeof AuthenticatedContentStudioRoute
-  '/cowork': typeof AuthenticatedCoworkRoute
   '/day': typeof AuthenticatedDayRoute
   '/documents': typeof AuthenticatedDocumentsRoute
   '/goals': typeof AuthenticatedGoalsRoute
@@ -259,7 +217,6 @@ export interface FileRoutesByFullPath {
   '/travel': typeof AuthenticatedTravelRoute
   '/voice-agents': typeof AuthenticatedVoiceAgentsRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/ai/content-studio': typeof ApiAiContentStudioRoute
   '/api/ai/decide': typeof ApiAiDecideRoute
   '/api/ai/dictate': typeof ApiAiDictateRoute
   '/api/ai/document': typeof ApiAiDocumentRoute
@@ -271,7 +228,6 @@ export interface FileRoutesByFullPath {
   '/api/ai/voice-agent': typeof ApiAiVoiceAgentRoute
   '/api/assistant/stream': typeof ApiAssistantStreamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/cron/automations': typeof ApiCronAutomationsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -280,11 +236,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
-  '/automations': typeof AuthenticatedAutomationsRoute
-  '/billing': typeof AuthenticatedBillingRoute
   '/calendar': typeof AuthenticatedCalendarRoute
-  '/content-studio': typeof AuthenticatedContentStudioRoute
-  '/cowork': typeof AuthenticatedCoworkRoute
   '/day': typeof AuthenticatedDayRoute
   '/documents': typeof AuthenticatedDocumentsRoute
   '/goals': typeof AuthenticatedGoalsRoute
@@ -297,7 +249,6 @@ export interface FileRoutesByTo {
   '/travel': typeof AuthenticatedTravelRoute
   '/voice-agents': typeof AuthenticatedVoiceAgentsRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/ai/content-studio': typeof ApiAiContentStudioRoute
   '/api/ai/decide': typeof ApiAiDecideRoute
   '/api/ai/dictate': typeof ApiAiDictateRoute
   '/api/ai/document': typeof ApiAiDocumentRoute
@@ -309,7 +260,6 @@ export interface FileRoutesByTo {
   '/api/ai/voice-agent': typeof ApiAiVoiceAgentRoute
   '/api/assistant/stream': typeof ApiAssistantStreamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/cron/automations': typeof ApiCronAutomationsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -320,11 +270,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
-  '/_authenticated/automations': typeof AuthenticatedAutomationsRoute
-  '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
-  '/_authenticated/content-studio': typeof AuthenticatedContentStudioRoute
-  '/_authenticated/cowork': typeof AuthenticatedCoworkRoute
   '/_authenticated/day': typeof AuthenticatedDayRoute
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/goals': typeof AuthenticatedGoalsRoute
@@ -337,7 +283,6 @@ export interface FileRoutesById {
   '/_authenticated/travel': typeof AuthenticatedTravelRoute
   '/_authenticated/voice-agents': typeof AuthenticatedVoiceAgentsRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/ai/content-studio': typeof ApiAiContentStudioRoute
   '/api/ai/decide': typeof ApiAiDecideRoute
   '/api/ai/dictate': typeof ApiAiDictateRoute
   '/api/ai/document': typeof ApiAiDocumentRoute
@@ -349,7 +294,6 @@ export interface FileRoutesById {
   '/api/ai/voice-agent': typeof ApiAiVoiceAgentRoute
   '/api/assistant/stream': typeof ApiAssistantStreamRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/cron/automations': typeof ApiCronAutomationsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -360,11 +304,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/analytics'
     | '/assistant'
-    | '/automations'
-    | '/billing'
     | '/calendar'
-    | '/content-studio'
-    | '/cowork'
     | '/day'
     | '/documents'
     | '/goals'
@@ -377,7 +317,6 @@ export interface FileRouteTypes {
     | '/travel'
     | '/voice-agents'
     | '/api/health'
-    | '/api/ai/content-studio'
     | '/api/ai/decide'
     | '/api/ai/dictate'
     | '/api/ai/document'
@@ -389,7 +328,6 @@ export interface FileRouteTypes {
     | '/api/ai/voice-agent'
     | '/api/assistant/stream'
     | '/api/auth/$'
-    | '/api/cron/automations'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -398,11 +336,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/analytics'
     | '/assistant'
-    | '/automations'
-    | '/billing'
     | '/calendar'
-    | '/content-studio'
-    | '/cowork'
     | '/day'
     | '/documents'
     | '/goals'
@@ -415,7 +349,6 @@ export interface FileRouteTypes {
     | '/travel'
     | '/voice-agents'
     | '/api/health'
-    | '/api/ai/content-studio'
     | '/api/ai/decide'
     | '/api/ai/dictate'
     | '/api/ai/document'
@@ -427,7 +360,6 @@ export interface FileRouteTypes {
     | '/api/ai/voice-agent'
     | '/api/assistant/stream'
     | '/api/auth/$'
-    | '/api/cron/automations'
   id:
     | '__root__'
     | '/'
@@ -437,11 +369,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/analytics'
     | '/_authenticated/assistant'
-    | '/_authenticated/automations'
-    | '/_authenticated/billing'
     | '/_authenticated/calendar'
-    | '/_authenticated/content-studio'
-    | '/_authenticated/cowork'
     | '/_authenticated/day'
     | '/_authenticated/documents'
     | '/_authenticated/goals'
@@ -454,7 +382,6 @@ export interface FileRouteTypes {
     | '/_authenticated/travel'
     | '/_authenticated/voice-agents'
     | '/api/health'
-    | '/api/ai/content-studio'
     | '/api/ai/decide'
     | '/api/ai/dictate'
     | '/api/ai/document'
@@ -466,7 +393,6 @@ export interface FileRouteTypes {
     | '/api/ai/voice-agent'
     | '/api/assistant/stream'
     | '/api/auth/$'
-    | '/api/cron/automations'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -475,7 +401,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   ApiHealthRoute: typeof ApiHealthRoute
-  ApiAiContentStudioRoute: typeof ApiAiContentStudioRoute
   ApiAiDecideRoute: typeof ApiAiDecideRoute
   ApiAiDictateRoute: typeof ApiAiDictateRoute
   ApiAiDocumentRoute: typeof ApiAiDocumentRoute
@@ -487,7 +412,6 @@ export interface RootRouteChildren {
   ApiAiVoiceAgentRoute: typeof ApiAiVoiceAgentRoute
   ApiAssistantStreamRoute: typeof ApiAssistantStreamRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiCronAutomationsRoute: typeof ApiCronAutomationsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -541,39 +465,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssistantRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/automations': {
-      id: '/_authenticated/automations'
-      path: '/automations'
-      fullPath: '/automations'
-      preLoaderRoute: typeof AuthenticatedAutomationsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/billing': {
-      id: '/_authenticated/billing'
-      path: '/billing'
-      fullPath: '/billing'
-      preLoaderRoute: typeof AuthenticatedBillingRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/calendar': {
       id: '/_authenticated/calendar'
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof AuthenticatedCalendarRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/content-studio': {
-      id: '/_authenticated/content-studio'
-      path: '/content-studio'
-      fullPath: '/content-studio'
-      preLoaderRoute: typeof AuthenticatedContentStudioRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/cowork': {
-      id: '/_authenticated/cowork'
-      path: '/cowork'
-      fullPath: '/cowork'
-      preLoaderRoute: typeof AuthenticatedCoworkRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/day': {
@@ -660,13 +556,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/ai/content-studio': {
-      id: '/api/ai/content-studio'
-      path: '/api/ai/content-studio'
-      fullPath: '/api/ai/content-studio'
-      preLoaderRoute: typeof ApiAiContentStudioRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/ai/decide': {
       id: '/api/ai/decide'
       path: '/api/ai/decide'
@@ -744,13 +633,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/cron/automations': {
-      id: '/api/cron/automations'
-      path: '/api/cron/automations'
-      fullPath: '/api/cron/automations'
-      preLoaderRoute: typeof ApiCronAutomationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -758,11 +640,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
-  AuthenticatedAutomationsRoute: typeof AuthenticatedAutomationsRoute
-  AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
-  AuthenticatedContentStudioRoute: typeof AuthenticatedContentStudioRoute
-  AuthenticatedCoworkRoute: typeof AuthenticatedCoworkRoute
   AuthenticatedDayRoute: typeof AuthenticatedDayRoute
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedGoalsRoute: typeof AuthenticatedGoalsRoute
@@ -780,11 +658,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
-  AuthenticatedAutomationsRoute: AuthenticatedAutomationsRoute,
-  AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
-  AuthenticatedContentStudioRoute: AuthenticatedContentStudioRoute,
-  AuthenticatedCoworkRoute: AuthenticatedCoworkRoute,
   AuthenticatedDayRoute: AuthenticatedDayRoute,
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedGoalsRoute: AuthenticatedGoalsRoute,
@@ -808,7 +682,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   ApiHealthRoute: ApiHealthRoute,
-  ApiAiContentStudioRoute: ApiAiContentStudioRoute,
   ApiAiDecideRoute: ApiAiDecideRoute,
   ApiAiDictateRoute: ApiAiDictateRoute,
   ApiAiDocumentRoute: ApiAiDocumentRoute,
@@ -820,7 +693,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiVoiceAgentRoute: ApiAiVoiceAgentRoute,
   ApiAssistantStreamRoute: ApiAssistantStreamRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-  ApiCronAutomationsRoute: ApiCronAutomationsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

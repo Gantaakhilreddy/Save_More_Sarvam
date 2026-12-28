@@ -3,7 +3,8 @@ import { ConfirmButton } from "@/components/life/confirm-action";
 import { CalendarPlus, ChevronLeft, ChevronRight, Download, ExternalLink, RefreshCw, Unlink, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, Field, Modal, PageHead, Sample, Select, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, Field, Modal, Sample, Select, TextArea, TextInput } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import {
   createEvent,
@@ -192,9 +193,12 @@ function CalendarPage() {
 
   return (
     <div>
-      <PageHead
+      <SectionIntro
+        icon={CalendarPlus}
+        badge="Schedule & Sync"
         title={t("calendar.title")}
-        lede={t("calendar.lede")}
+        description="View your month, week, and day schedules with conflict warnings and recurring events. Import Google or Outlook ICS feeds and export your events anytime."
+        tone="sky"
         action={
           <>
             <Button intent="quiet" onClick={() => void handleExport()}>

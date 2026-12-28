@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BarChart3, CheckCircle2, Flame, Target, Wallet } from "lucide-react";
 import { useMemo } from "react";
-import { Badge, Card, PageHead } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Card } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { buildProactiveInsights, computePersonalAnalytics } from "@/lib/lifeos/analytics";
 import { computeFinancialSummary } from "@/lib/lifeos/finance";
@@ -55,9 +56,12 @@ function AnalyticsPage() {
 
   return (
     <div>
-      <PageHead
+      <SectionIntro
+        icon={BarChart3}
+        badge="Life Insights"
         title={t("analytics.title")}
-        lede={t("analytics.lede")}
+        description="See a clear snapshot of your task completion, habit consistency, goal progress, and spending trends — calculated strictly from your real data."
+        tone="sky"
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

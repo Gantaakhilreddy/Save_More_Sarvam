@@ -3,7 +3,8 @@ import { Download, FileScan, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmButton } from "@/components/life/confirm-action";
-import { Badge, Button, Empty, Field, Modal, PageHead, Sample, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, Empty, Field, Modal, Sample, TextArea, TextInput } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { createDocument, deleteDocument, getDocument, saveDocumentOcrText, summarizeDocument } from "@/lib/lifeos/api";
 import { todayKey } from "@/lib/lifeos/logic";
@@ -84,9 +85,12 @@ function DocumentsPage() {
 
   return (
     <div>
-      <PageHead
+      <SectionIntro
+        icon={FileScan}
+        badge="Private Vault"
         title={t("documents.title")}
-        lede={t("documents.lede")}
+        description="Store bills, IDs, receipts, and contracts privately with expiry reminders, image and text previews, searchable tags, and AI summaries."
+        tone="mint"
       />
       <div className="mb-5 grid gap-3 rounded-2xl bg-card p-4 shadow-card md:grid-cols-2">
         <Field label="Note / extracted text to store"><TextArea value={note} onChange={(e) => setNote(e.target.value)} /></Field>

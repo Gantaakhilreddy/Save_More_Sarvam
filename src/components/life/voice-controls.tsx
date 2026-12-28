@@ -51,10 +51,10 @@ export function AudioPlayerControls({
     }
     setLoading(true);
     try {
-      const res = await fetch("/api/ai/content-studio", {
+      const res = await fetch("/api/ai/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: text.slice(0, 1500), languageCode, speaker, kind: "briefing_audio", title: label }),
+        body: JSON.stringify({ text: text.slice(0, 1500), languageCode, speaker }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; audioBase64?: string; mimeType?: string; error?: string };
       if (!data.ok || !data.audioBase64) {
@@ -192,8 +192,23 @@ export function DictateButton({
  */
 export function ReceiptScanButton({
   onExtracted,
+  mode = "modal",
+  label,
 }: {
-  onExtracted?: (extracted: { merchant?: string; amount?: string; date?: string; category?: string; raw: string }) => void;
+  onExtracted?: (extracted: {
+    merchant?: string;
+    amount?: string;
+    subtotal?: string;
+    tax?: string;
+    discount?: string;
+    date?: string;
+    category?: string;
+    currency?: string;
+    lineItems?: { description: string; amountMinor: number | null; quantity?: number }[];
+    raw: string;
+  }) => void;
+  mode?: "modal" | "inline";
+  label?: string;
 }) {
   const ws = useLife((s) => s.ws);
   const refresh = useLife((s) => s.refresh);
@@ -225,14 +240,21 @@ export function ReceiptScanButton({
     setProposal(null);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(URL.createObjectURL(selected));
-    setOpen(true);
+    if (mode === "modal") setOpen(true);
     setScanning(true);
 
     try {
       const form = new FormData();
       form.append("file", selected);
       form.append("action", "extract");
-      const res = await fetch("/api/ai/document", { method: "POST", body: form });
+      const headers: Record<string, string> = {};
+      try {
+        const token = window.sessionStorage.getItem("grok-auth.bearer-token");
+        if (token) headers.Authorization = `Bearer ${token}`;
+      } catch {
+        /* ignore */
+      }
+      const res = await fetch("/api/ai/document", { method: "POST", headers, body: form });
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         proposal?: BillProposal;
@@ -240,17 +262,19 @@ export function ReceiptScanButton({
         error?: string;
       };
       if (!data.ok || !data.proposal) {
-        setScanError(data.error || "We couldn't extract details from this bill. Please retry or enter manually.");
+        const msg = data.error || "We couldn't extract details from this bill. Please retry or enter manually.";
+        setScanError(msg);
+        if (mode === "inline") toast.error(msg);
         return;
       }
       const p = data.proposal;
       setProposal(p);
       setProvider(p.provider || p.billTitle || "");
-      const amtStr = p.totalPayableMinor
-        ? p.currency === "JPY"
-          ? String(p.totalPayableMinor)
-          : String(p.totalPayableMinor / 100)
-        : "";
+      const toMajStr = (minor: number | null | undefined) => {
+        if (minor == null || !Number.isFinite(minor) || minor <= 0) return "";
+        return p.currency === "JPY" ? String(minor) : String(minor / 100);
+      };
+      const amtStr = toMajStr(p.totalPayableMinor);
       setAmount(amtStr);
       setCategory(p.category || "Other");
       setDate(p.invoiceDate || p.paymentDate || "");
@@ -260,12 +284,18 @@ export function ReceiptScanButton({
       onExtracted?.({
         merchant: p.provider || p.billTitle,
         amount: amtStr || undefined,
+        subtotal: toMajStr(p.subtotalMinor) || undefined,
+        tax: toMajStr(p.taxMinor) || undefined,
         date: p.invoiceDate || p.paymentDate || undefined,
         category: p.category,
+        currency: p.currency,
+        lineItems: p.lineItems,
         raw: data.extracted || "",
       });
     } catch {
-      setScanError("Could not reach the scanning service. Please try again.");
+      const msg = "Could not reach the scanning service. Please try again.";
+      setScanError(msg);
+      if (mode === "inline") toast.error(msg);
     } finally {
       setScanning(false);
     }

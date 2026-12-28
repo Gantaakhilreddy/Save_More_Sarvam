@@ -131,20 +131,36 @@ async function sqlOf(): Promise<Sql> {
   return getSql();
 }
 
+const ensuredProfiles = new Set<string>();
+let cachedPlans: { rows: Plan[]; expiresAt: number } | null = null;
+
 export async function ensureProfile(userId: string): Promise<Sql> {
   const sql = await sqlOf();
-  const users = await sql<Row>`select name from "user" where id = ${userId}`;
-  const name = clip(users[0]?.name, 80);
-  await sql`
-    insert into profiles (user_id, preferred_name)
-    values (${userId}, ${name})
+  if (ensuredProfiles.has(userId)) return sql;
+  const inserted = await sql<Row>`
+    insert into profiles (user_id, preferred_name, is_admin)
+    select u.id, left(coalesce(u.name, ''), 80), not exists (select 1 from profiles where is_admin = true)
+    from "user" u
+    where u.id = ${userId}
     on conflict (user_id) do nothing
+    returning user_id
   `;
-  const admins = await sql<{ n: number }>`select count(*)::int as n from profiles where is_admin = true`;
-  if ((admins[0]?.n ?? 0) === 0) {
-    await sql`update profiles set is_admin = true where user_id = ${userId}`;
+  if (inserted.length === 0) {
+    // Either profile already exists, or user row is missing — handle conflict safely.
+    const existing = await sql<Row>`select user_id from profiles where user_id = ${userId} limit 1`;
+    if (existing.length > 0) ensuredProfiles.add(userId);
+    return sql;
   }
+  ensuredProfiles.add(userId);
   return sql;
+}
+
+async function loadPlansCached(sql: Sql): Promise<Plan[]> {
+  if (cachedPlans && cachedPlans.expiresAt > Date.now()) return cachedPlans.rows;
+  const planRows = await sql<Row>`select * from plans order by ai_daily`;
+  const rows = planRows.map(mapPlan);
+  cachedPlans = { rows, expiresAt: Date.now() + 5 * 60_000 };
+  return rows;
 }
 
 async function audit(sql: Sql, userId: string, action: string, detail: string) {
@@ -174,19 +190,33 @@ async function householdId(sql: Sql, userId: string): Promise<string | null> {
 
 export async function loadWorkspace(userId: string): Promise<Workspace> {
   const sql = await ensureProfile(userId);
-  const hid = await householdId(sql, userId);
-  const profileRows = await sql<Row>`
-    select p.*, u.email as email, h.name as household_name, h.code as household_code
+  let profileRows = await sql<Row>`
+    select p.*, u.email as email, h.name as household_name, h.code as household_code,
+           case when p.household_id is null then 0
+                else (select count(*)::int from profiles m where m.household_id = p.household_id)
+           end as household_members
     from profiles p
     left join "user" u on u.id = p.user_id
     left join households h on h.id = p.household_id
     where p.user_id = ${userId}
   `;
+  if (!profileRows[0]) {
+    ensuredProfiles.delete(userId);
+    await ensureProfile(userId);
+    profileRows = await sql<Row>`
+      select p.*, u.email as email, h.name as household_name, h.code as household_code,
+             case when p.household_id is null then 0
+                  else (select count(*)::int from profiles m where m.household_id = p.household_id)
+             end as household_members
+      from profiles p
+      left join "user" u on u.id = p.user_id
+      left join households h on h.id = p.household_id
+      where p.user_id = ${userId}
+    `;
+  }
   const p = profileRows[0];
   if (!p) throw new Error("Profile missing");
-  const members = hid
-    ? await sql<{ n: number }>`select count(*)::int as n from profiles where household_id = ${hid}`
-    : [{ n: 0 }];
+  const hid = p.household_id == null ? null : String(p.household_id);
   const profile: Profile = {
     userId,
     preferredName: str(p.preferred_name),
@@ -201,7 +231,7 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     householdId: hid,
     householdName: p.household_name == null ? null : str(p.household_name),
     householdCode: p.household_code == null ? null : str(p.household_code),
-    householdMembers: members[0]?.n ?? 0,
+    householdMembers: num(p.household_members),
     widgets: json<string[]>(p.widgets, []),
     briefingDay: str(p.briefing_day),
     briefingText: str(p.briefing_text),
@@ -218,20 +248,23 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     aiVoiceLang: str(p.ai_voice_lang) || "en-IN",
     aiVoiceSpeaker: str(p.ai_voice_speaker) || "shubh",
   };
-  const planRows = await sql<Row>`select * from plans order by ai_daily`;
-  const plans = planRows.map(mapPlan);
+  const today = todayKey(profile.timezone);
+  const [plans, usage] = await Promise.all([
+    loadPlansCached(sql),
+    sql<{ n: number; tokens: number }>`
+      select count as n, coalesce(total_tokens, 0)::int as tokens from ai_usage where user_id = ${userId} and day = ${today}
+    `,
+  ]);
   const plan = plans.find((x) => x.id === profile.planId) ?? plans[0];
   if (!plan) throw new Error("Plans missing");
-  const today = todayKey(profile.timezone);
-  const usage = await sql<{ n: number; tokens: number }>`
-    select count as n, coalesce(total_tokens, 0)::int as tokens from ai_usage where user_id = ${userId} and day = ${today}
-  `;
 
   // Automatically catch up any due/missed salary credits, savings/investment allocations, or month-end transfers (idempotent)
-  try {
-    await runMonthlyFinanceAutomation(sql, userId, str(p.timezone) || "UTC");
-  } catch (err) {
-    console.warn("[finance] auto-cycle skipped:", err instanceof Error ? err.message : "error");
+  if (profile.onboarded) {
+    try {
+      await runMonthlyFinanceAutomation(sql, userId, str(p.timezone) || "UTC");
+    } catch (err) {
+      console.warn("[finance] auto-cycle skipped:", err instanceof Error ? err.message : "error");
+    }
   }
 
   const [
@@ -336,7 +369,7 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     () => sql<Row>`select * from calendar_sync_runs where user_id = ${userId} order by id desc limit 30`,
     () => sql<Row>`select * from trip_expenses where user_id = ${userId} order by spent_on desc, id desc limit 200`,
     () => sql<Row>`select * from ai_audit_logs where user_id = ${userId} order by id desc limit 50`,
-  ]));
+  ], 8));
 
 
   const subs = new Map<number, Subtask[]>();
@@ -1875,7 +1908,7 @@ async function fireAutomation(sql: Sql, userId: string, trigger: string, config:
     `;
     if (!drafts.length) return "No pending email drafts.";
     const names = drafts.map((d) => str(d.subject) || str(d.recipient_name) || str(d.recipient_email)).join(", ");
-    await notify(sql, userId, "Email drafts ready to send", names, "/automations");
+    await notify(sql, userId, "Email drafts ready to send", names, "/assistant");
     return `Flagged ${drafts.length} email draft(s) waiting to send.`;
   }
   return "Nothing to do.";
@@ -2209,8 +2242,6 @@ function code() {
 
 export async function createHousehold(userId: string, name: string): Promise<Result<{ code: string }>> {
   const sql = await ensureProfile(userId);
-  const lim = await limits(sql, userId);
-  if (str(lim?.plan_id) !== "family") return fail("Household sharing is part of the Family plan.");
   const label = clip(name, 80) || "Home";
   const id = `h_${Math.random().toString(36).slice(2, 10)}`;
   const join = code();
@@ -2221,8 +2252,6 @@ export async function createHousehold(userId: string, name: string): Promise<Res
 
 export async function joinHousehold(userId: string, joinCode: string): Promise<Result> {
   const sql = await ensureProfile(userId);
-  const lim = await limits(sql, userId);
-  if (str(lim?.plan_id) !== "family") return fail("Household sharing is part of the Family plan.");
   const rows = await sql<Row>`select id from households where code = ${clip(joinCode, 8).toUpperCase()}`;
   if (!rows[0]) return fail("No household uses that code.");
   await sql`update profiles set household_id = ${str(rows[0].id)} where user_id = ${userId}`;

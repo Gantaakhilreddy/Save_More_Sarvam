@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, FolderKanban, Plus } from "lucide-react";
 import { useState } from "react";
 import { ConfirmButton } from "@/components/life/confirm-action";
-import { Badge, Button, Card, Empty, Field, Modal, PageHead, Priority, Select, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, Card, Empty, Field, Modal, Priority, Select, TextArea, TextInput } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { createProject, deleteProject, updateProject } from "@/lib/lifeos/api";
 import { commit, useLife } from "@/lib/lifeos/store";
@@ -52,9 +53,12 @@ function ProjectsPage() {
 
   return (
     <div>
-      <PageHead
+      <SectionIntro
+        icon={FolderKanban}
+        badge="Workspaces"
         title={t("projects.title")}
-        lede={t("projects.lede")}
+        description="Group related tasks, notes, events, and documents under one project. Track status from active to done so big goals stay easy to manage."
+        tone="violet"
         action={<Button intent="primary" onClick={openNew}><Plus className="size-4" />{t("projects.newProject")}</Button>}
       />
 

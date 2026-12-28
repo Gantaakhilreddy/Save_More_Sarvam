@@ -1,19 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Calendar, Check, Library, Mail, ShieldCheck, Sparkles, Wallet } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Mark } from "@/components/life/mark";
 import { LandingSections } from "@/components/life/landing-sections";
 import { Badge, Button } from "@/components/life/ui";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { listPlans } from "@/lib/lifeos/api";
-import type { Plan } from "@/lib/lifeos/types";
 export const Route = createFileRoute("/")({ component: Landing });
-const FALLBACK: Plan[] = [
-  { id: "free", name: "Free", priceLabel: "$0", blurb: "A clear day, basic tasks, and a small daily conversation with the assistant.", aiDaily: 12, aiTokenDaily: 25000, memoryLimit: 30, automationLimit: 2, docLimit: 5, taskLimit: 200 },
-  { id: "plus", name: "Plus", priceLabel: "$12 / month", blurb: "A larger memory, more automations, and room to plan the whole week.", aiDaily: 80, aiTokenDaily: 150000, memoryLimit: 400, automationLimit: 12, docLimit: 40, taskLimit: 2000 },
-  { id: "pro", name: "Pro", priceLabel: "$24 / month", blurb: "Document intelligence, a deep memory, and advanced planning.", aiDaily: 200, aiTokenDaily: 500000, memoryLimit: 4000, automationLimit: 40, docLimit: 250, taskLimit: 10000 },
-  { id: "family", name: "Family", priceLabel: "$29 / month", blurb: "Everything in Pro, plus a shared household calendar and reminders.", aiDaily: 200, aiTokenDaily: 500000, memoryLimit: 4000, automationLimit: 40, docLimit: 250, taskLimit: 10000 },
-];
 const FEATURES = [
   { icon: Calendar, title: "Unified Day & Calendar", body: "Drag tasks onto hours alongside synced Google Calendar and Outlook feeds with .ics import and export." },
   { icon: Mail, title: "Automated Email Drafting", body: "Tell the assistant to write an email to anyone — it drafts, polishes, and opens Gmail or Outlook pre-filled." },
@@ -24,12 +15,6 @@ const FEATURES = [
 ];
 function Landing() {
   const { user, isPending } = useCurrentUserState();
-  const [plans, setPlans] = useState<Plan[]>(FALLBACK);
-  useEffect(() => {
-    void listPlans()
-      .then((rows) => { if (rows.length) setPlans(rows); })
-      .catch(() => undefined);
-  }, []);
   return (
     <div className="landing-page min-h-screen bg-paper text-ink">
       <header className="landing-header sticky top-0 z-30 border-b border-line/80 bg-paper/80 backdrop-blur-xl">
@@ -118,42 +103,21 @@ function Landing() {
           </div>
         </section>
         <section id="plans" className="mx-auto max-w-6xl border-t border-line px-4 py-20 sm:px-6">
-          <div className="max-w-xl">
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-accent">Plans</p>
-            <h2 className="mt-2 font-display text-4xl">Simple limits, zero surprises.</h2>
-            <p className="mt-2 text-sm text-muted">
-              Choosing a plan inside LifeOS updates your workspace limits immediately. Card checkout is not connected, so nothing is charged.
+          <div className="fundie-hero-lime mx-auto max-w-3xl p-8 text-center sm:p-10">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0d2d15]">
+              <Check className="size-3.5" /> 100% Free
+            </span>
+            <h2 className="mt-4 font-display text-4xl font-bold sm:text-5xl">All features, completely free.</h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm font-medium text-[#0d2b15]/85 sm:text-base">
+              No paid plans, no upgrades, no credit card needed. Save more money, track tasks, scan bills, use voice in 10 Indian languages, and share with your household.
             </p>
-          </div>
-          <div className="stagger mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {plans.map((plan) => {
-              const featured = plan.id === "pro";
-              return (
-                <article
-                  key={plan.id}
-                  className={featured
-                    ? "card-interactive flex flex-col rounded-3xl bg-ink p-6 text-paper shadow-card-hover ring-1 ring-ink"
-                    : "card-interactive flex flex-col rounded-3xl bg-card p-6 shadow-card"}
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-display text-2xl">{plan.name}</h3>
-                    {featured ? <Badge tone="accent">Popular</Badge> : null}
-                  </div>
-                  <p className="num mt-2 text-lg font-medium">{plan.priceLabel}</p>
-                  <p className={featured ? "mt-3 text-sm text-paper/75" : "mt-3 text-sm text-muted"}>{plan.blurb}</p>
-                  <ul className={featured ? "mt-5 space-y-2 text-xs text-paper/80" : "mt-5 space-y-2 text-xs text-muted"}>
-                    <li className="flex items-center gap-2"><Check className="size-3.5 text-accent" />{plan.aiDaily} assistant messages / day</li>
-                    <li className="flex items-center gap-2"><Check className="size-3.5 text-accent" />{plan.memoryLimit} saved memories</li>
-                    <li className="flex items-center gap-2"><Check className="size-3.5 text-accent" />{plan.automationLimit} automations</li>
-                  </ul>
-                  <Link to={user ? "/billing" : "/login"} className="mt-6">
-                    <Button intent={featured ? "primary" : "quiet"} className="w-full">
-                      {user ? "Select plan" : "Get started"}
-                    </Button>
-                  </Link>
-                </article>
-              );
-            })}
+            <div className="mt-6 flex justify-center">
+              <Link to={user ? "/home" : "/login"}>
+                <Button intent="ink" className="h-12 px-7 text-base font-bold">
+                  {user ? "Open LifeOS" : "Get started free"} <ArrowRight className="size-4" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </section>
       </main>

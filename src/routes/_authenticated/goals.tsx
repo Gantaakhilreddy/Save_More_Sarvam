@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ConfirmButton } from "@/components/life/confirm-action";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles, Target } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, DoneCheck, Field, PageHead, Sample, TextArea, TextInput } from "@/components/life/ui";
+import { SectionIntro } from "@/components/life/section-intro";
+import { Badge, Button, DoneCheck, Field, Sample, TextArea, TextInput } from "@/components/life/ui";
 import { useI18n } from "@/components/life/i18n-provider";
 import { createGoal, createHabit, deleteGoal, deleteHabit, deleteMilestone, draftRoadmap, saveRoadmap, toggleHabit, toggleMilestone, updateGoal } from "@/lib/lifeos/api";
 import { habitStreak, todayKey } from "@/lib/lifeos/logic";
@@ -31,7 +32,13 @@ function GoalsPage() {
 
   return (
     <div>
-      <PageHead title={t("goals.title")} lede={t("goals.lede")} />
+      <SectionIntro
+        icon={Target}
+        badge="Goals & Streaks"
+        title={t("goals.title")}
+        description="Set personal milestones, draft step-by-step roadmaps with AI, and track daily habits with green completion animations and streak counters."
+        tone="lime"
+      />
       <form
         className="grid gap-3 rounded-2xl bg-card p-5 shadow-card"
         onSubmit={(e) => {

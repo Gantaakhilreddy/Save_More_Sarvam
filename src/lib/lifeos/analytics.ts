@@ -12,7 +12,7 @@ export type ProactiveInsight = {
   category: "tasks" | "bills" | "budget" | "goals" | "habits" | "documents" | "travel" | "email";
   title: string;
   detail: string;
-  href: "/tasks" | "/money" | "/goals" | "/documents" | "/travel" | "/calendar" | "/automations";
+  href: "/tasks" | "/money" | "/goals" | "/documents" | "/travel" | "/calendar" | "/assistant";
 };
 
 export type PersonalAnalytics = {
@@ -219,7 +219,7 @@ export function buildProactiveInsights(input: {
       category: "email",
       title: `${pendingDraftCount} email draft${pendingDraftCount === 1 ? "" : "s"} waiting`,
       detail: "Review and open in Gmail or Outlook when ready.",
-      href: "/automations",
+      href: "/assistant",
     });
   }
 

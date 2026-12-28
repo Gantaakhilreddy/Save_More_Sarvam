@@ -1,28 +1,36 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
-  AudioLines,
+  Banknote,
   BarChart3,
   Bell,
   Bot,
+  Building2,
+  Calculator,
   Calendar,
   Check,
+  CreditCard,
   Files,
+  FileSearch,
   FolderKanban,
   House,
   Library,
   ListChecks,
+  ListFilter,
   Menu,
   MessageSquare,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Plane,
+  PlusCircle,
+  Receipt,
   Search,
   Settings,
+  ShieldAlert,
+  ShieldCheck,
   Sun,
   Target,
   Wallet,
-  Workflow,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -31,50 +39,80 @@ import { Mark } from "@/components/life/mark";
 import { useI18n } from "@/components/life/i18n-provider";
 import { LanguageSelector } from "@/components/life/language-selector";
 import { PanelDialog } from "@/components/life/panel-dialog";
-import { markNotificationsRead, runAutomations } from "@/lib/lifeos/api";
-import { formatWhen, todayKey } from "@/lib/lifeos/logic";
+import { markNotificationsRead } from "@/lib/lifeos/api";
+import { formatWhen } from "@/lib/lifeos/logic";
 import { useLife } from "@/lib/lifeos/store";
 import type { TranslationKey } from "@/lib/lifeos/translations";
 import { cn } from "@/lib/utils";
 
+type SidebarLink = {
+  to: string;
+  tab?: string;
+  label: string;
+  icon: typeof House;
+};
+
+const TOP_NAV: { to: string; labelKey: TranslationKey; icon: typeof House }[] = [
+  { to: "/home", labelKey: "nav.home", icon: House },
+  { to: "/assistant", labelKey: "nav.assistant", icon: MessageSquare },
+];
+
+const MONEY_SECTIONS: SidebarLink[] = [
+  { to: "/money", tab: undefined, label: "Overview", icon: Wallet },
+  { to: "/money", tab: "add", label: "Add & Scan", icon: PlusCircle },
+  { to: "/money", tab: "history", label: "History", icon: ListFilter },
+  { to: "/money", tab: "salary", label: "Monthly Salary", icon: Banknote },
+  { to: "/money", tab: "goals", label: "Savings Goals", icon: Target },
+  { to: "/money", tab: "bills", label: "Budgets & Bills", icon: Receipt },
+  { to: "/money", tab: "affordability", label: "Can I Afford It?", icon: ShieldCheck },
+  { to: "/money", tab: "emi", label: "Loan & EMI", icon: Calculator },
+  { to: "/money", tab: "bill_hunter", label: "Bill Checker", icon: FileSearch },
+  { to: "/money", tab: "impulse_guard", label: "Buy or Wait?", icon: ShieldAlert },
+  { to: "/money", tab: "bachat_saathi", label: "Best Card", icon: CreditCard },
+  { to: "/money", tab: "bhav", label: "Stock Check", icon: Building2 },
+];
+
 const NAV: { to: string; labelKey: TranslationKey; icon: typeof House }[] = [
   { to: "/home", labelKey: "nav.home", icon: House },
   { to: "/assistant", labelKey: "nav.assistant", icon: MessageSquare },
+  { to: "/money", labelKey: "nav.money", icon: Wallet },
   { to: "/day", labelKey: "nav.day", icon: Sun },
   { to: "/calendar", labelKey: "nav.calendar", icon: Calendar },
   { to: "/tasks", labelKey: "nav.tasks", icon: ListChecks },
   { to: "/projects", labelKey: "nav.projects", icon: FolderKanban },
   { to: "/memory", labelKey: "nav.memory", icon: Library },
   { to: "/documents", labelKey: "nav.documents", icon: Files },
-  { to: "/money", labelKey: "nav.money", icon: Wallet },
   { to: "/goals", labelKey: "nav.goals", icon: Target },
   { to: "/travel", labelKey: "nav.travel", icon: Plane },
   { to: "/analytics", labelKey: "nav.analytics", icon: BarChart3 },
   { to: "/voice-agents", labelKey: "nav.voiceAgents", icon: Bot },
-  { to: "/content-studio", labelKey: "nav.contentStudio", icon: AudioLines },
-  { to: "/cowork", labelKey: "nav.cowork", icon: Workflow },
-  { to: "/automations", labelKey: "nav.automations", icon: Workflow },
   { to: "/settings", labelKey: "nav.settings", icon: Settings },
 ];
 
 const MOBILE: { to: string; labelKey: TranslationKey; icon: typeof House }[] = [
   { to: "/home", labelKey: "nav.home", icon: House },
-  { to: "/day", labelKey: "nav.mobile.day", icon: Sun },
+  { to: "/money", labelKey: "nav.money", icon: Wallet },
   { to: "/assistant", labelKey: "nav.mobile.ask", icon: MessageSquare },
   { to: "/tasks", labelKey: "nav.tasks", icon: ListChecks },
 ];
 
-const NAV_SECTIONS: { labelKey: TranslationKey; items: typeof NAV }[] = [
-  { labelKey: "nav.section.workspace", items: NAV.slice(0, 6) },
-  { labelKey: "nav.section.lifeAreas", items: NAV.slice(6, 12) },
-  { labelKey: "nav.section.aiStudio", items: NAV.slice(12, 15) },
-  { labelKey: "nav.section.preferences", items: NAV.slice(15) },
+const OTHER_SECTIONS: { labelKey: TranslationKey; items: typeof NAV }[] = [
+  { labelKey: "nav.section.workspace", items: NAV.slice(3, 7) },
+  { labelKey: "nav.section.lifeAreas", items: NAV.slice(7, 12) },
+  { labelKey: "nav.section.aiStudio", items: NAV.slice(12, 13) },
+  { labelKey: "nav.section.preferences", items: NAV.slice(13) },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { t, lang } = useI18n();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+  const activeMoneyTab = useMemo(() => {
+    if (path !== "/money") return "";
+    const params = new URLSearchParams(searchStr || "");
+    return params.get("tab") || "overview";
+  }, [path, searchStr]);
   const previousPath = useRef(path);
   const contentRef = useRef<HTMLElement>(null);
   const ws = useLife((s) => s.ws);
@@ -142,16 +180,6 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [ws]);
 
   useEffect(() => {
-    if (!ws?.profile.onboarded) return;
-    const key = `lifeos-auto-${todayKey(ws.profile.timezone)}`;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
-    void runAutomations({ data: { force: false } }).then((res) => {
-      if (res.ok && res.ran > 0) void refresh();
-    });
-  }, [ws?.profile.onboarded, ws?.profile.timezone, refresh]);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -167,7 +195,6 @@ export function Shell({ children }: { children: ReactNode }) {
   }, []);
 
   const unread = ws?.notifications.filter((n) => !n.read).length ?? 0;
-  const draftCount = ws?.emailDrafts.filter((d) => d.status === "draft").length ?? 0;
   const hits = useMemo(() => {
     const q = query.trim().toLowerCase();
     const links = NAV.filter((n) => t(n.labelKey).toLowerCase().includes(q) || n.to.includes(q));
@@ -196,7 +223,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen text-ink">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
         Skip to content
       </a>
@@ -211,54 +238,107 @@ export function Shell({ children }: { children: ReactNode }) {
           {collapsed ? null : <span className="font-display text-2xl font-semibold tracking-tight">LifeOS</span>}
         </Link>
         <nav aria-label="Primary" className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-          {NAV_SECTIONS.map((section) => <div key={section.labelKey}>
-          {!collapsed && <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted">{t(section.labelKey)}</p>}
-          <div className="space-y-1">{section.items.map((item) => {
-            const label = t(item.labelKey);
-            const active = path === item.to;
-            const Icon = item.icon;
-            const badge = item.to === "/automations" && draftCount > 0 ? draftCount : 0;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                title={label}
-                aria-label={label}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "group relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-[background-color,color,transform,box-shadow] duration-200 ease-out",
-                  active
-                    ? "nav-item-active bg-accent-soft text-accent font-semibold"
-                    : "text-muted hover:translate-x-0.5 hover:bg-ink/6 hover:text-ink",
-                  collapsed && "justify-center px-0 hover:translate-x-0",
-                )}
-              >
-                <Icon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
-                {collapsed ? null : <span className="flex-1 truncate">{label}</span>}
-                {!collapsed && badge > 0 ? (
-                  <span className={cn("num rounded-full px-1.5 py-0.5 text-[10px] font-semibold", active ? "bg-paper/20 text-paper" : "bg-accent-soft text-accent")}>
-                    {badge}
-                  </span>
-                ) : null}
-              </Link>
-            );
-          })}</div></div>)}
+          {/* Primary Top Links: Home & Assistant */}
+          <div className="space-y-1">
+            {TOP_NAV.map((item) => {
+              const label = t(item.labelKey);
+              const active = path === item.to;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  title={label}
+                  aria-label={label}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group relative flex h-10 items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition-[background-color,color,transform,box-shadow] duration-200 ease-out",
+                    active
+                      ? "nav-item-active bg-gradient-to-r from-[var(--peri)] to-[#815dff] text-white shadow-[0_4px_0_rgba(57,72,184,0.45)]"
+                      : "text-muted hover:translate-x-1 hover:bg-accent-soft/80 hover:text-ink",
+                    collapsed && "justify-center px-0 hover:translate-x-0",
+                  )}
+                >
+                  <Icon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                  {collapsed ? null : <span className="flex-1 truncate">{label}</span>}
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Dedicated Save More Money Sections — Front & Center */}
+          <div>
+            {!collapsed && (
+              <p className="mb-2 px-3 text-[11px] font-extrabold uppercase tracking-[0.13em] text-good">
+                Save More Money
+              </p>
+            )}
+            <div className="space-y-1">
+              {MONEY_SECTIONS.map((item) => {
+                const isActive = path === "/money" && (item.tab ? activeMoneyTab === item.tab : activeMoneyTab === "overview");
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.label}
+                    to="/money"
+                    search={item.tab ? { tab: item.tab as "add" } : {}}
+                    title={item.label}
+                    aria-label={item.label}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "group relative flex h-9 items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition-[background-color,color,transform,box-shadow] duration-200 ease-out",
+                      isActive
+                        ? "border-2 border-[#25b559] bg-gradient-to-r from-[#8cff88] to-[#3ee475] text-[#0d2d15] shadow-[0_3px_0_#1f9849]"
+                        : "text-muted hover:translate-x-1 hover:bg-good-soft/60 hover:text-ink",
+                      collapsed && "justify-center px-0 hover:translate-x-0",
+                    )}
+                  >
+                    <Icon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                    {collapsed ? null : <span className="flex-1 truncate">{item.label}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Remaining Workspace / Life Areas / AI Studio / Preferences */}
+          {OTHER_SECTIONS.map((section) => (
+            <div key={section.labelKey}>
+              {!collapsed && (
+                <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted">
+                  {t(section.labelKey)}
+                </p>
+              )}
+              <div className="space-y-1">
+                {section.items.map((item) => {
+                  const label = t(item.labelKey);
+                  const active = path === item.to;
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      title={label}
+                      aria-label={label}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "group relative flex h-10 items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition-[background-color,color,transform,box-shadow] duration-200 ease-out",
+                        active
+                          ? "nav-item-active bg-gradient-to-r from-[var(--peri)] to-[#815dff] text-white shadow-[0_4px_0_rgba(57,72,184,0.45)]"
+                          : "text-muted hover:translate-x-1 hover:bg-accent-soft/80 hover:text-ink",
+                        collapsed && "justify-center px-0 hover:translate-x-0",
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                      {collapsed ? null : <span className="flex-1 truncate">{label}</span>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
         <div className="space-y-1.5 border-t border-line/70 p-2.5">
-          {ws && !collapsed ? (
-            <Link to="/billing" className="block rounded-xl bg-paper/70 px-3 py-2.5 text-xs text-muted transition-colors hover:bg-paper hover:text-ink">
-              <div className="flex items-center justify-between font-medium text-ink">
-                <span>{ws.plan.name} plan</span>
-                <span className="num text-muted">{ws.aiUsed}/{ws.plan.aiDaily}</span>
-              </div>
-              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-line">
-                <div
-                  className="progress-sheen h-full rounded-full bg-accent"
-                  style={{ width: `${Math.min(100, Math.round((ws.aiUsed / Math.max(1, ws.plan.aiDaily)) * 100))}%` }}
-                />
-              </div>
-            </Link>
-          ) : null}
           <button
             type="button"
             onClick={toggleSidebar}
@@ -279,8 +359,18 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="font-display text-lg">LifeOS</span>
           </Link>
           <div className="hidden items-center gap-2 text-sm text-muted md:flex" aria-label="Current location">
-            <Link to="/home" className="motion-control hover:text-ink">{t("nav.section.workspace")}</Link><span aria-hidden="true" className="text-line">/</span>
-            <span aria-current="page" className="font-semibold text-ink">{(() => { const found = NAV.find((item) => item.to === path); return found ? t(found.labelKey) : (path === "/billing" ? "Plans" : path === "/admin" ? "Admin" : t("nav.section.workspace")); })()}</span>
+            <Link to={path === "/money" ? "/money" : "/home"} className="motion-control hover:text-ink">
+              {path === "/money" ? "Save More Money" : t("nav.section.workspace")}
+            </Link>
+            <span aria-hidden="true" className="text-line">/</span>
+            <span aria-current="page" className="font-semibold text-ink">
+              {path === "/money"
+                ? (MONEY_SECTIONS.find((m) => (m.tab || "overview") === activeMoneyTab)?.label || "Overview")
+                : (() => {
+                    const found = NAV.find((item) => item.to === path);
+                    return found ? t(found.labelKey) : path === "/admin" ? "Admin" : t("nav.section.workspace");
+                  })()}
+            </span>
           </div>
           <button
             type="button"
@@ -321,13 +411,15 @@ export function Shell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-card md:hidden">
+      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t-2 border-line bg-card/95 backdrop-blur-xl md:hidden">
         {MOBILE.map((item) => {
           const Icon = item.icon;
           const active = path === item.to;
           return (
-            <Link key={item.to} to={item.to} className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors", active ? "text-accent" : "text-muted")}>
-              <Icon className="size-5" />
+            <Link key={item.to} to={item.to} className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold transition-transform", active ? "scale-105 text-accent" : "text-muted")}>
+              <span className={cn("grid size-8 place-items-center rounded-full transition-all", active && "bg-[var(--lime)] text-[#0f3217] shadow-[0_2px_0_#1f9849]")}>
+                <Icon className="size-4" />
+              </span>
               {t(item.labelKey)}
             </Link>
           );
@@ -352,9 +444,6 @@ export function Shell({ children }: { children: ReactNode }) {
                   {t(item.labelKey)}
                 </Link>
               ))}
-              <Link to="/billing" onClick={() => setMore(false)} className="flex h-12 items-center rounded-xl px-3 text-sm font-medium hover:bg-ink/6">
-                Plans
-              </Link>
               {ws?.profile.isAdmin ? (
                 <Link to="/admin" onClick={() => setMore(false)} className="flex h-12 items-center rounded-xl px-3 text-sm font-medium hover:bg-ink/6">
                   Admin
@@ -440,7 +529,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
               {hits.contacts.map((c) => (
-                <Link key={`c-${c.id}`} to="/automations" onClick={() => setPalette(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors hover:bg-ink/6">
+                <Link key={`c-${c.id}`} to="/assistant" onClick={() => setPalette(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors hover:bg-ink/6">
                   <MessageSquare className="size-4 text-accent" /> <span className="truncate">{c.name}{c.role ? ` · ${c.role}` : ""}</span>
                 </Link>
               ))}
