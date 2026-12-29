@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
 const sections = [
-  { id: "integrations", label: "Integrations" },
+  { id: "money", label: "Money" },
   { id: "features", label: "Features" },
-  { id: "plans", label: "Plans" },
+  { id: "languages", label: "Languages" },
+  { id: "plans", label: "Free" },
 ] as const;
 
 export function LandingSections() {
@@ -31,13 +33,27 @@ export function LandingSections() {
       window.removeEventListener("hashchange", update);
     };
   }, []);
+
   return (
-    <nav aria-label="On this page" className="section-navigation">
-      {sections.map(({ id, label }) => (
-        <a key={id} href={`#${id}`} className="section-link" aria-current={active === id ? "location" : undefined}>
-          {label}
-        </a>
-      ))}
+    <nav aria-label="On this page" className="hidden items-center gap-1 rounded-full border-2 border-line/80 bg-card/90 p-1 shadow-xs md:flex">
+      {sections.map(({ id, label }) => {
+        const isActive = active === id;
+        return (
+          <a
+            key={id}
+            href={`#${id}`}
+            aria-current={isActive ? "location" : undefined}
+            className={cn(
+              "motion-control rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-wide",
+              isActive
+                ? "bg-gradient-to-b from-[#8cff88] to-[#3ee475] text-[#0d2d15] shadow-[0_2px_0_#1f9849]"
+                : "text-muted hover:bg-ink/5 hover:text-ink",
+            )}
+          >
+            {label}
+          </a>
+        );
+      })}
     </nav>
   );
 }

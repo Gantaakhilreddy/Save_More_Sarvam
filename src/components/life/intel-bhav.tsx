@@ -2,7 +2,9 @@ import {
   AlertTriangle,
   Building2,
   FileText,
+  RotateCcw,
   Search,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -10,11 +12,14 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AudioPlayerControls } from "@/components/life/voice-controls";
 import { Badge, Button, Card, Field, Select, TextArea, TextInput } from "@/components/life/ui";
+import { getBearerToken } from "@/lib/auth/client";
 import {
   analyzeCompanyFiling,
   deleteFilingAnalysis,
+  extractFilingFields,
   listFilingAnalyses,
 } from "@/lib/lifeos/api";
+import { extractFilingFieldsFromText, type ExtractedFilingFields } from "@/lib/lifeos/fin-intel";
 import type { FilingAnalysisRecord } from "@/lib/lifeos/fin-intel.server";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +38,7 @@ export function BhavSafetyPanel({
   const [companyName, setCompanyName] = useState("");
   const [ticker, setTicker] = useState("");
   const [exchange, setExchange] = useState<"NSE" | "BSE">("NSE");
-  const [period, setPeriod] = useState("Q2 FY27");
+  const [period, setPeriod] = useState("");
   const [sourceDocName, setSourceDocName] = useState("");
   const [filingText, setFilingText] = useState("");
   const [revenueGrowthPct, setRevenueGrowthPct] = useState("");
@@ -42,6 +47,115 @@ export function BhavSafetyPanel({
   const [promoterPledgePct, setPromoterPledgePct] = useState("");
   const [cashFlowPos, setCashFlowPos] = useState<"" | "yes" | "no">("");
   const [auditorFlag, setAuditorFlag] = useState<"" | "clean" | "flagged">("");
+  const [autoFillBusy, setAutoFillBusy] = useState(false);
+
+  function applyExtractedFields(fields: ExtractedFilingFields, overwrite = false): number {
+    let count = 0;
+    if (fields.companyName && (overwrite || !companyName.trim())) {
+      setCompanyName(fields.companyName);
+      count += 1;
+    }
+    if (fields.ticker && (overwrite || !ticker.trim())) {
+      setTicker(fields.ticker);
+      count += 1;
+    }
+    if (fields.exchange && (overwrite || !ticker.trim())) {
+      setExchange(fields.exchange);
+      count += 1;
+    }
+    if (fields.period && (overwrite || !period.trim())) {
+      setPeriod(fields.period);
+      count += 1;
+    }
+    if (fields.revenueGrowthPct != null && (overwrite || revenueGrowthPct === "")) {
+      setRevenueGrowthPct(String(fields.revenueGrowthPct));
+      count += 1;
+    }
+    if (fields.profitGrowthPct != null && (overwrite || profitGrowthPct === "")) {
+      setProfitGrowthPct(String(fields.profitGrowthPct));
+      count += 1;
+    }
+    if (fields.debtToEquity != null && (overwrite || debtToEquity === "")) {
+      setDebtToEquity(String(fields.debtToEquity));
+      count += 1;
+    }
+    if (fields.promoterPledgePct != null && (overwrite || promoterPledgePct === "")) {
+      setPromoterPledgePct(String(fields.promoterPledgePct));
+      count += 1;
+    }
+    if (fields.operatingCashFlowPositive != null && (overwrite || cashFlowPos === "")) {
+      setCashFlowPos(fields.operatingCashFlowPositive ? "yes" : "no");
+      count += 1;
+    }
+    if (fields.auditorRedFlag != null && (overwrite || auditorFlag === "")) {
+      setAuditorFlag(fields.auditorRedFlag ? "flagged" : "clean");
+      count += 1;
+    }
+    return count;
+  }
+
+  function clearForm() {
+    setCompanyName("");
+    setTicker("");
+    setExchange("NSE");
+    setPeriod("");
+    setSourceDocName("");
+    setFilingText("");
+    setRevenueGrowthPct("");
+    setProfitGrowthPct("");
+    setDebtToEquity("");
+    setPromoterPledgePct("");
+    setCashFlowPos("");
+    setAuditorFlag("");
+  }
+
+  function syncMetricsFromAnalysis(a: FilingAnalysisRecord) {
+    if (a.companyName) setCompanyName(a.companyName);
+    if (a.ticker) setTicker(a.ticker);
+    if (a.exchange === "NSE" || a.exchange === "BSE") setExchange(a.exchange);
+    if (a.period) setPeriod(a.period);
+    if (a.metrics.revenueGrowthPct != null) setRevenueGrowthPct(String(a.metrics.revenueGrowthPct));
+    if (a.metrics.profitGrowthPct != null) setProfitGrowthPct(String(a.metrics.profitGrowthPct));
+    if (a.metrics.debtToEquity != null) setDebtToEquity(String(a.metrics.debtToEquity));
+    if (a.metrics.promoterPledgePct != null) setPromoterPledgePct(String(a.metrics.promoterPledgePct));
+    if (a.metrics.operatingCashFlowPositive != null) setCashFlowPos(a.metrics.operatingCashFlowPositive ? "yes" : "no");
+    if (a.metrics.auditorRedFlag != null) setAuditorFlag(a.metrics.auditorRedFlag ? "flagged" : "clean");
+  }
+
+  async function runAutoFill(rawText: string, docName = sourceDocName, overwrite = false) {
+    const clean = rawText.trim();
+    if (!clean && !docName.trim()) {
+      toast.error("Paste a filing excerpt or upload a file first.");
+      return;
+    }
+    // Instant local deterministic pass first so inputs fill immediately
+    const localFields = extractFilingFieldsFromText(clean, docName);
+    const localCount = applyExtractedFields(localFields, overwrite);
+
+    setAutoFillBusy(true);
+    try {
+      const res = await extractFilingFields({
+        data: { filingText: clean.slice(0, 12_000), sourceDocName: docName.trim() || undefined },
+      });
+      if (res.ok) {
+        const serverCount = applyExtractedFields(res.fields, overwrite);
+        const total = Math.max(localCount, serverCount, res.filledCount);
+        if (total > 0) {
+          toast.success(`Auto-filled ${total} field${total === 1 ? "" : "s"} — review before analyzing.`);
+        } else {
+          toast.message("No verifiable figures found in the excerpt. You can enter them manually.");
+        }
+      }
+    } catch {
+      if (localCount > 0) {
+        toast.success(`Auto-filled ${localCount} field${localCount === 1 ? "" : "s"} locally — review before analyzing.`);
+      } else {
+        toast.error("Could not auto-fill from this text.");
+      }
+    } finally {
+      setAutoFillBusy(false);
+    }
+  }
 
   async function load() {
     try {
@@ -60,10 +174,14 @@ export function BhavSafetyPanel({
   async function handleFileUpload(file: File | undefined) {
     if (!file) return;
     setSourceDocName(file.name);
-    if (file.type === "text/plain") {
-      const txt = await file.text();
-      setFilingText(txt.slice(0, 5000));
-      toast.success("Filing text loaded — click Analyze Financials.");
+    const isText =
+      file.type.startsWith("text/") ||
+      file.type === "application/json" ||
+      /\.(txt|md|csv|json)$/i.test(file.name);
+    if (isText) {
+      const txt = (await file.text()).slice(0, 12_000);
+      setFilingText(txt);
+      await runAutoFill(txt, file.name, true);
       return;
     }
     setBusy(true);
@@ -72,24 +190,41 @@ export function BhavSafetyPanel({
       form.append("file", file);
       form.append("action", "parse");
       const headers: Record<string, string> = {};
-      try {
-        const token = window.sessionStorage.getItem("grok-auth.bearer-token");
-        if (token) headers.Authorization = `Bearer ${token}`;
-      } catch {
-        /* ignore */
-      }
+      const token = getBearerToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch("/api/ai/document", { method: "POST", headers, body: form });
       const json = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
         text?: string;
+        data?: string;
+        markdown?: string;
       };
-      if (!json.ok || !json.text) {
+      const rawParsed = json.text || json.markdown || json.data || "";
+      let extractedText = rawParsed;
+      if (rawParsed.trim().startsWith("{")) {
+        try {
+          const inner = JSON.parse(rawParsed) as { text?: string; markdown?: string; content?: string; pages?: { text?: string; markdown?: string }[] };
+          extractedText =
+            inner.markdown ||
+            inner.text ||
+            inner.content ||
+            (Array.isArray(inner.pages) ? inner.pages.map((p) => p.markdown || p.text || "").join("\n") : "") ||
+            rawParsed;
+        } catch {
+          // keep rawParsed
+        }
+      }
+      if (!json.ok || !extractedText.trim()) {
+        // Still try extracting company/ticker/period from filename!
+        const fnameFields = extractFilingFieldsFromText("", file.name);
+        applyExtractedFields(fnameFields, false);
         toast.error(json.error || "Could not parse filing PDF. You can paste key text or enter numbers below.");
         return;
       }
-      setFilingText(json.text.slice(0, 5000));
-      toast.success("Filing uploaded — review extracted text and click Analyze Financials.");
+      const clipped = extractedText.slice(0, 12_000);
+      setFilingText(clipped);
+      await runAutoFill(clipped, file.name, true);
     } catch {
       toast.error("Upload failed. You can paste filing excerpts directly.");
     } finally {
@@ -98,18 +233,23 @@ export function BhavSafetyPanel({
   }
 
   async function runAnalysis() {
-    if (!companyName.trim()) {
-      toast.error("Enter a company name or ticker.");
+    const localAuto = filingText.trim() || sourceDocName.trim()
+      ? extractFilingFieldsFromText(filingText, sourceDocName)
+      : null;
+    const effectiveCompany = companyName.trim() || localAuto?.companyName || "";
+    if (!effectiveCompany) {
+      toast.error("Enter a company name, upload a filing, or paste an excerpt with the company name.");
       return;
     }
+    if (!companyName.trim() && localAuto?.companyName) setCompanyName(localAuto.companyName);
     setBusy(true);
     try {
       const res = await analyzeCompanyFiling({
         data: {
-          companyName: companyName.trim(),
-          ticker: ticker.trim() || undefined,
-          exchange,
-          period: period.trim() || undefined,
+          companyName: effectiveCompany,
+          ticker: (ticker.trim() || localAuto?.ticker || "") || undefined,
+          exchange: ticker.trim() ? exchange : (localAuto?.exchange || exchange),
+          period: (period.trim() || localAuto?.period || "") || undefined,
           sourceDocName: sourceDocName.trim() || undefined,
           filingText: filingText.trim() || undefined,
           languageCode: voiceLang,
@@ -127,6 +267,7 @@ export function BhavSafetyPanel({
         toast.error(res.error);
         return;
       }
+      syncMetricsFromAnalysis(res.analysis);
       setSelected(res.analysis);
       setList((prev) => [res.analysis, ...prev]);
       toast.success("Filing safety scorecard generated!");
@@ -199,21 +340,44 @@ export function BhavSafetyPanel({
         </div>
 
         <div className="mt-3">
-          <Field label="Paste Filing Excerpt (optional — figures extracted only from text you provide)">
+          <Field label="Paste Filing Excerpt (auto-fills fields from text you paste or upload)">
             <TextArea
               rows={3}
               className="min-h-20"
               value={filingText}
               onChange={(e) => setFilingText(e.target.value)}
-              placeholder="Paste quarterly highlights, debt-to-equity, cash flow, promoter pledge, or auditor remarks…"
+              onPaste={(e) => {
+                const pasted = e.clipboardData.getData("text");
+                if (pasted) {
+                  const merged = (filingText ? `${filingText}\n${pasted}` : pasted).slice(0, 12_000);
+                  const fields = extractFilingFieldsFromText(merged, sourceDocName);
+                  const filled = applyExtractedFields(fields, false);
+                  if (filled > 0) {
+                    toast.success(`Auto-filled ${filled} field${filled === 1 ? "" : "s"} from pasted text.`);
+                  }
+                }
+              }}
+              placeholder="Paste quarterly highlights, company/ticker, revenue %, PAT %, debt-to-equity, cash flow, promoter pledge, or auditor remarks…"
             />
           </Field>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button intent="lime" disabled={busy} onClick={() => void runAnalysis()}>
+          <Button intent="lime" disabled={busy || autoFillBusy} onClick={() => void runAnalysis()}>
             <Search className="size-4" />
             {busy ? "Analyzing…" : "Analyze Financials"}
+          </Button>
+          <Button
+            intent="quiet"
+            disabled={busy || autoFillBusy || (!filingText.trim() && !sourceDocName.trim())}
+            onClick={() => void runAutoFill(filingText, sourceDocName, true)}
+          >
+            <Sparkles className="size-4" />
+            {autoFillBusy ? "Auto-filling…" : "Auto-fill from Text"}
+          </Button>
+          <Button intent="ghost" disabled={busy || autoFillBusy} onClick={clearForm}>
+            <RotateCcw className="size-4" />
+            Clear
           </Button>
         </div>
       </div>

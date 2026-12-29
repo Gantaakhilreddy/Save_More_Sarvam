@@ -4,6 +4,7 @@ import {
   auditBillDeterministically,
   detectPurchaseCategory,
   evaluateImpulsePurchase,
+  extractFilingFieldsFromText,
   maskSensitiveBillText,
   optimizeCardForPurchase,
   parseRawBillText,
@@ -147,4 +148,41 @@ test("Bhav scores filings honestly and reports insufficient data when blank", ()
   });
   assert.equal(good.overallRisk, "low");
   assert.ok(good.healthScore >= 75);
+});
+
+test("extractFilingFieldsFromText auto-fills company, ticker, period, and metrics honestly", () => {
+  const sample = `
+    Infosys Limited (NSE: INFY) - Q2 FY27 Results
+    Revenue from operations grew 11.4% YoY.
+    Net profit declined 4.5% YoY due to wage hikes.
+    Debt-to-equity ratio: 0.08x
+    Promoter pledge: nil
+    Operating cash flow positive at Rs 6,400 crore.
+    Auditor issued an unqualified opinion.
+  `;
+  const parsed = extractFilingFieldsFromText(sample, "INFY_Q2_FY27.pdf");
+  assert.equal(parsed.companyName, "Infosys Limited");
+  assert.equal(parsed.ticker, "INFY");
+  assert.equal(parsed.exchange, "NSE");
+  assert.equal(parsed.period, "Q2 FY27");
+  assert.equal(parsed.revenueGrowthPct, 11.4);
+  assert.equal(parsed.profitGrowthPct, -4.5);
+  assert.equal(parsed.debtToEquity, 0.08);
+  assert.equal(parsed.promoterPledgePct, 0);
+  assert.equal(parsed.operatingCashFlowPositive, true);
+  assert.equal(parsed.auditorRedFlag, false);
+
+  const debtFree = extractFilingFieldsFromText("Company: ABC Corp\nDebt-free company with qualified opinion. CFO outflow.");
+  assert.equal(debtFree.companyName, "ABC Corp");
+  assert.equal(debtFree.debtToEquity, 0);
+  assert.equal(debtFree.auditorRedFlag, true);
+  assert.equal(debtFree.operatingCashFlowPositive, false);
+
+  const empty = extractFilingFieldsFromText("Just some random note with no financial numbers.");
+  assert.equal(empty.revenueGrowthPct, null);
+  assert.equal(empty.profitGrowthPct, null);
+  assert.equal(empty.debtToEquity, null);
+  assert.equal(empty.promoterPledgePct, null);
+  assert.equal(empty.operatingCashFlowPositive, null);
+  assert.equal(empty.auditorRedFlag, null);
 });

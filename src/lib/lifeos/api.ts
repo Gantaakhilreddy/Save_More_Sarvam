@@ -233,6 +233,14 @@ export const listFilingAnalyses = createServerFn({ method: "GET" })
     return listFilingAnalysesData(context.userId);
   });
 
+export const extractFilingFields = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { filingText: string; sourceDocName?: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { extractFilingFieldsData } = await import("./fin-intel.server");
+    return extractFilingFieldsData(context.userId, data);
+  });
+
 export const analyzeCompanyFiling = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(

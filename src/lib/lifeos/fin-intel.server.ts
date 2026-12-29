@@ -14,6 +14,7 @@ import {
   auditBillDeterministically,
   detectPurchaseCategory,
   evaluateImpulsePurchase,
+  extractFilingFieldsFromText,
   maskSensitiveBillText,
   NEGOTIATION_SCENARIOS,
   optimizeCardForPurchase,
@@ -24,6 +25,7 @@ import {
   type BillLineItem,
   type CardUsageSummary,
   type CreditCardProfile,
+  type ExtractedFilingFields,
   type FilingDimension,
   type FilingMetrics,
   type NegotiationScenarioId,
@@ -594,6 +596,89 @@ export async function listFilingAnalysesData(userId: string): Promise<FilingAnal
   return rows.map(mapFilingRow);
 }
 
+function safeNum(v: unknown, min: number, max: number): number | null {
+  if (typeof v !== "number" || !Number.isFinite(v)) return null;
+  if (v < min || v > max) return null;
+  return Math.round(v * 100) / 100;
+}
+
+/**
+ * Auto-extract Stock Check fields from user-provided filing text (+ optional filename).
+ * Runs deterministic extraction first, then optionally fills any missing fields via
+ * Sarvam AI JSON mode (strictly grounded in provided text — never fabricated).
+ */
+export async function extractFilingFieldsData(
+  userId: string,
+  input: { filingText: string; sourceDocName?: string },
+): Promise<{ ok: true; fields: ExtractedFilingFields; filledCount: number; usedAi: boolean }> {
+  const maskedText = maskSensitiveBillText((input.filingText || "").slice(0, 12_000));
+  const det = extractFilingFieldsFromText(maskedText, input.sourceDocName || "");
+  const fields: ExtractedFilingFields = { ...det };
+  let usedAi = false;
+
+  const missingCore =
+    fields.companyName == null ||
+    fields.revenueGrowthPct == null ||
+    fields.profitGrowthPct == null ||
+    fields.debtToEquity == null ||
+    fields.promoterPledgePct == null ||
+    fields.operatingCashFlowPositive == null ||
+    fields.auditorRedFlag == null;
+
+  if (maskedText.trim().length >= 12 && missingCore && hasSarvamKey()) {
+    const ai = await sarvamChat({
+      userId,
+      jsonMode: true,
+      maxTokens: 320,
+      messages: [
+        {
+          role: "system",
+          content:
+            'You extract explicitly stated financial filing fields into JSON ONLY. Keys: companyName (string|null), ticker (string|null), exchange ("NSE"|"BSE"|null), period (string|null), revenueGrowthPct (number|null), profitGrowthPct (number|null), debtToEquity (number|null), promoterPledgePct (number|null), operatingCashFlowPositive (boolean|null), auditorRedFlag (boolean|null). Rules: return null for any field not explicitly stated in the text; NEVER estimate or use outside knowledge; use negative numbers for declines; debt-free means debtToEquity=0; nil pledge means promoterPledgePct=0; clean/unqualified/unmodified opinion means auditorRedFlag=false; qualified/adverse/going-concern means auditorRedFlag=true.',
+        },
+        {
+          role: "user",
+          content: `Filename: ${input.sourceDocName || "none"}\n\nFiling text:\n${maskedText.slice(0, 6000)}`,
+        },
+      ],
+    });
+    if (ai.ok && ai.content.trim()) {
+      try {
+        const cleaned = ai.content.trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+        usedAi = true;
+        if (fields.companyName == null && typeof parsed.companyName === "string" && parsed.companyName.trim()) {
+          fields.companyName = parsed.companyName.trim().slice(0, 80);
+        }
+        if (fields.ticker == null && typeof parsed.ticker === "string" && parsed.ticker.trim()) {
+          fields.ticker = parsed.ticker.trim().toUpperCase().slice(0, 20);
+        }
+        if (fields.exchange == null && (parsed.exchange === "NSE" || parsed.exchange === "BSE")) {
+          fields.exchange = parsed.exchange;
+        }
+        if (fields.period == null && typeof parsed.period === "string" && parsed.period.trim()) {
+          fields.period = parsed.period.trim().slice(0, 40);
+        }
+        if (fields.revenueGrowthPct == null) fields.revenueGrowthPct = safeNum(parsed.revenueGrowthPct, -1000, 1000);
+        if (fields.profitGrowthPct == null) fields.profitGrowthPct = safeNum(parsed.profitGrowthPct, -1000, 1000);
+        if (fields.debtToEquity == null) fields.debtToEquity = safeNum(parsed.debtToEquity, 0, 50);
+        if (fields.promoterPledgePct == null) fields.promoterPledgePct = safeNum(parsed.promoterPledgePct, 0, 100);
+        if (fields.operatingCashFlowPositive == null && typeof parsed.operatingCashFlowPositive === "boolean") {
+          fields.operatingCashFlowPositive = parsed.operatingCashFlowPositive;
+        }
+        if (fields.auditorRedFlag == null && typeof parsed.auditorRedFlag === "boolean") {
+          fields.auditorRedFlag = parsed.auditorRedFlag;
+        }
+      } catch {
+        // Keep deterministic extraction if model JSON is malformed.
+      }
+    }
+  }
+
+  const filledCount = Object.values(fields).filter((v) => v !== null && v !== "").length;
+  return { ok: true, fields, filledCount, usedAi };
+}
+
 export async function analyzeCompanyFilingData(
   userId: string,
   input: {
@@ -607,37 +692,35 @@ export async function analyzeCompanyFilingData(
     languageCode?: string;
   },
 ) {
-  const company = input.companyName.trim().slice(0, 80);
+  const maskedText = maskSensitiveBillText((input.filingText || "").slice(0, 12_000));
+  const extracted = maskedText || input.sourceDocName
+    ? (await extractFilingFieldsData(userId, { filingText: maskedText, sourceDocName: input.sourceDocName })).fields
+    : extractFilingFieldsFromText("", "");
+
+  const company = (input.companyName.trim() || extracted.companyName || "").slice(0, 80);
   if (!company) return { ok: false as const, error: "Enter a company name or ticker symbol." };
 
+  const ticker = (input.ticker?.trim() || extracted.ticker || "").toUpperCase().slice(0, 20);
+  const exchange = input.exchange || extracted.exchange || "NSE";
+  const period = (input.period?.trim() || extracted.period || "").slice(0, 40);
+
   const metrics: FilingMetrics = { ...(input.metrics || {}) };
-  const maskedText = maskSensitiveBillText((input.filingText || "").slice(0, 5000));
+  if (metrics.revenueGrowthPct == null && extracted.revenueGrowthPct != null) metrics.revenueGrowthPct = extracted.revenueGrowthPct;
+  if (metrics.profitGrowthPct == null && extracted.profitGrowthPct != null) metrics.profitGrowthPct = extracted.profitGrowthPct;
+  if (metrics.debtToEquity == null && extracted.debtToEquity != null) metrics.debtToEquity = extracted.debtToEquity;
+  if (metrics.promoterPledgePct == null && extracted.promoterPledgePct != null) metrics.promoterPledgePct = extracted.promoterPledgePct;
+  if (metrics.auditorRedFlag == null && extracted.auditorRedFlag != null) metrics.auditorRedFlag = extracted.auditorRedFlag;
+  if (metrics.operatingCashFlowPositive == null && extracted.operatingCashFlowPositive != null) {
+    metrics.operatingCashFlowPositive = extracted.operatingCashFlowPositive;
+  }
+
   const citations: { source: string; period: string; reference: string }[] = [];
   if (input.sourceDocName?.trim()) {
     citations.push({
       source: input.sourceDocName.trim(),
-      period: input.period || "User-uploaded filing",
+      period: period || "User-uploaded filing",
       reference: "Uploaded document text",
     });
-  }
-
-  // Deterministic heuristic extraction ONLY from user-pasted/uploaded text — never fabricated!
-  if (maskedText) {
-    const revM = maskedText.match(/revenue[^%\n]{0,30}?([+-]?\d+(?:\.\d+)?)\s*%/i);
-    if (metrics.revenueGrowthPct == null && revM?.[1]) metrics.revenueGrowthPct = Number(revM[1]);
-    const profM = maskedText.match(/(?:net\s*profit|pat)[^%\n]{0,30}?([+-]?\d+(?:\.\d+)?)\s*%/i);
-    if (metrics.profitGrowthPct == null && profM?.[1]) metrics.profitGrowthPct = Number(profM[1]);
-    const deM = maskedText.match(/debt[\s\-/]*to[\s\-/]*equity[^0-9\n]{0,20}(\d+(?:\.\d+)?)/i);
-    if (metrics.debtToEquity == null && deM?.[1]) metrics.debtToEquity = Number(deM[1]);
-    const pledgeM = maskedText.match(/pledg(?:e|ed|ing)[^%\n]{0,25}(\d+(?:\.\d+)?)\s*%/i);
-    if (metrics.promoterPledgePct == null && pledgeM?.[1]) metrics.promoterPledgePct = Number(pledgeM[1]);
-    if (metrics.auditorRedFlag == null && /qualified opinion|adverse opinion|going concern|disclaimer of opinion/i.test(maskedText)) {
-      metrics.auditorRedFlag = true;
-    }
-    if (metrics.operatingCashFlowPositive == null) {
-      if (/operating cash flow[^.\n]{0,25}(?:negative|outflow|\(\d)/i.test(maskedText)) metrics.operatingCashFlowPositive = false;
-      else if (/operating cash flow[^.\n]{0,25}(?:positive|inflow)/i.test(maskedText)) metrics.operatingCashFlowPositive = true;
-    }
   }
 
   const scored = scoreFilingSafety(metrics);
@@ -670,8 +753,8 @@ export async function analyzeCompanyFilingData(
       health_score, overall_risk, metrics_json, red_flags_json, citations_json,
       summary, plain_explanation
     ) values (
-      ${userId}, ${company}, ${(input.ticker || "").toUpperCase().slice(0, 20)}, ${input.exchange || "NSE"},
-      ${(input.period || "").slice(0, 40)}, ${(input.sourceDocName || "").slice(0, 120)},
+      ${userId}, ${company}, ${ticker}, ${exchange},
+      ${period}, ${(input.sourceDocName || "").slice(0, 120)},
       ${scored.healthScore}, ${scored.overallRisk},
       ${JSON.stringify(metrics)}::jsonb, ${JSON.stringify(scored.redFlags)}::jsonb, ${JSON.stringify(citations)}::jsonb,
       ${scored.disclaimer}, ${plainExplanation}

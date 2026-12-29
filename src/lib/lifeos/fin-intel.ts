@@ -8,6 +8,7 @@
  * ZERO LLM arithmetic. ZERO fabricated rates, filings, or citations.
  */
 import { calculateMonthlyEmi } from "./emi-planner.ts";
+import { normalizeIndicDigits } from "./i18n.ts";
 
 // =========================================================================
 // PRIVACY: Mask sensitive numbers / credentials before display or storage
@@ -736,6 +737,195 @@ export type FilingDimension = {
   valueLabel: string;
   explanation: string;
 };
+
+export type ExtractedFilingFields = {
+  companyName: string | null;
+  ticker: string | null;
+  exchange: "NSE" | "BSE" | null;
+  period: string | null;
+  revenueGrowthPct: number | null;
+  profitGrowthPct: number | null;
+  debtToEquity: number | null;
+  promoterPledgePct: number | null;
+  operatingCashFlowPositive: boolean | null;
+  auditorRedFlag: boolean | null;
+};
+
+const STOP_TICKERS = new Set([
+  "NSE", "BSE", "FY", "PAT", "EPS", "CFO", "INR", "USD", "PDF", "TXT", "DOC", "CSV",
+  "LTD", "PVT", "INC", "CORP", "PLC", "CO", "THE", "AND", "FOR", "NOT", "ALL", "NEW",
+  "Q1", "Q2", "Q3", "Q4", "H1", "H2", "YOY", "QOQ", "EBITDA", "EBIT", "ROE", "ROCE",
+  "SEBI", "RBI", "AGM", "CEO", "CFO", "IPO", "FPO", "RESULT", "RESULTS", "FILING",
+  "REPORT", "QUARTER", "QUARTERLY", "ANNUAL", "LIMITED", "PRIVATE", "STANDALONE",
+  "CONSOLIDATED", "FINANCIAL", "STATEMENT", "STATEMENTS", "AUDIT", "AUDITED",
+]);
+
+function parseSignedPct(rawNum: string, contextBefore: string): number | null {
+  const clean = rawNum.replace(/,/g, "").trim();
+  let val = Number.parseFloat(clean);
+  if (!Number.isFinite(val) || Math.abs(val) > 1000) return null;
+  const ctx = contextBefore.toLowerCase();
+  const isParenNeg = /^\s*\(/.test(rawNum) || /\(\s*[+-]?\d+(?:\.\d+)?\s*%?\s*\)\s*$/.test(contextBefore + rawNum);
+  const hasNegWord = /\b(declin\w*|drop\w*|fell|fall\w*|down|decreas\w*|contract\w*|de-?growth|lower|slump\w*|dip\w*|loss\w*|minus|negative)\b/.test(ctx);
+  if (val > 0 && (isParenNeg || hasNegWord) && !/\+\s*\d/.test(rawNum)) {
+    val = -val;
+  }
+  return round2(val);
+}
+
+/**
+ * Pure deterministic extractor for Stock Check (Bhav).
+ * Extracts ONLY explicitly stated fields from user-provided filing text and optional filename.
+ * Never fabricates missing numbers.
+ */
+export function extractFilingFieldsFromText(
+  rawText: string,
+  sourceDocName = "",
+): ExtractedFilingFields {
+  const text = normalizeIndicDigits(maskSensitiveBillText(rawText || "")).slice(0, 12_000);
+  const fname = (sourceDocName || "").trim();
+
+  const out: ExtractedFilingFields = {
+    companyName: null,
+    ticker: null,
+    exchange: null,
+    period: null,
+    revenueGrowthPct: null,
+    profitGrowthPct: null,
+    debtToEquity: null,
+    promoterPledgePct: null,
+    operatingCashFlowPositive: null,
+    auditorRedFlag: null,
+  };
+
+  // Exchange
+  const exchM = text.match(/\b(NSE|BSE)\s*[:\-]?\s*([A-Z0-9]{2,12})\b/);
+  if (exchM) {
+    out.exchange = exchM[1] === "BSE" ? "BSE" : "NSE";
+    const cand = exchM[2].toUpperCase();
+    if (!STOP_TICKERS.has(cand) && /^[A-Z0-9]{2,12}$/.test(cand)) {
+      out.ticker = cand;
+    }
+  } else if (/\bBSE\b/i.test(text) && !/\bNSE\b/i.test(text)) {
+    out.exchange = "BSE";
+  } else if (/\bNSE\b/i.test(text)) {
+    out.exchange = "NSE";
+  }
+
+  // Ticker (explicit labels)
+  if (!out.ticker) {
+    const tickM = text.match(/\b(?:ticker|symbol|scrip\s*code)\s*[:\-]\s*([A-Z0-9]{2,12})\b/i);
+    if (tickM?.[1]) {
+      const cand = tickM[1].toUpperCase();
+      if (!STOP_TICKERS.has(cand)) out.ticker = cand;
+    }
+  }
+
+  // Company name
+  const labelComp = text.match(/(?:company(?:\s+name)?|issuer|name\s+of\s+the\s+company)\s*[:\-]\s*([^\n,|]{2,64})/i);
+  if (labelComp?.[1]) {
+    out.companyName = labelComp[1].trim().replace(/\s+/g, " ").slice(0, 64);
+  } else {
+    const ltdM = text.match(/([A-Z][A-Za-z0-9&.\- ]{2,50}?\s+(?:Limited|Ltd\.?|Pvt\.?\s*Ltd\.?|Industries|Bank|Technologies|Motors|Energy|Corp\.?))/);
+    if (ltdM?.[1]) {
+      out.companyName = ltdM[1].trim().replace(/\s+/g, " ").slice(0, 64);
+    }
+  }
+
+  // Reporting period
+  const periodM = text.match(/\b(Q[1-4]\s*[-/]?\s*FY\s*'?\d{2,4}|H[12]\s*[-/]?\s*FY\s*'?\d{2,4}|FY\s*'?\d{2,4}(?:\s*[-/]\s*\d{2,4})?)\b/i);
+  if (periodM?.[1]) {
+    out.period = periodM[1].replace(/\s+/g, " ").trim().toUpperCase().slice(0, 32);
+  } else {
+    const endedM = text.match(/\b(?:quarter|year)\s+ended\s+([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[A-Za-z]+\s+\d{4}|\d{4}-\d{2}-\d{2})/i);
+    if (endedM?.[1]) out.period = endedM[1].trim().slice(0, 32);
+  }
+
+  // Filename fallbacks (only for metadata — never numbers!)
+  if (fname) {
+    const stem = fname.replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " ").trim();
+    if (!out.period) {
+      const fPeriod = stem.match(/\b(Q[1-4]\s*FY\s*'?\d{2,4}|H[12]\s*FY\s*'?\d{2,4}|FY\s*'?\d{2,4})\b/i);
+      if (fPeriod?.[1]) out.period = fPeriod[1].replace(/\s+/g, " ").toUpperCase();
+    }
+    const tokens = stem.split(/\s+/).filter(Boolean);
+    if (!out.ticker) {
+      for (const tok of tokens) {
+        if (/^[A-Z]{2,10}$/.test(tok) && !STOP_TICKERS.has(tok) && !/^FY\d+$/i.test(tok)) {
+          out.ticker = tok;
+          break;
+        }
+      }
+    }
+    if (!out.companyName) {
+      const cleaned = tokens
+        .filter((tok) => !/^(Q[1-4]|H[12]|FY\d{2,4}|20\d{2}|NSE|BSE|RESULT|RESULTS|FILING|REPORT|QUARTERLY|ANNUAL|STANDALONE|CONSOLIDATED|PDF|TXT)$/i.test(tok))
+        .join(" ")
+        .trim();
+      if (cleaned.length >= 2) out.companyName = cleaned.slice(0, 60);
+    }
+  }
+
+  // Revenue growth %
+  const revRegex =
+    /(?:revenue(?:\s+from\s+operations)?|total\s+income|net\s+sales|sales\s+growth|turnover|top[\s-]?line)([^\n]{0,48}?)(\(?\s*[+-]?\d+(?:,\d{3})*(?:\.\d+)?\s*\)?)\s*%/i;
+  const revM = text.match(revRegex);
+  if (revM?.[2]) {
+    const val = parseSignedPct(revM[2].replace(/[()]/g, ""), revM[1] + (revM[2].includes("(") ? " (" : ""));
+    if (val !== null) out.revenueGrowthPct = val;
+  }
+
+  // Profit growth %
+  const profRegex =
+    /(?:net\s+profit|profit\s+after\s+tax|\bpat\b|net\s+income|bottom[\s-]?line|consolidated\s+profit|profit\s+growth)([^\n]{0,48}?)(\(?\s*[+-]?\d+(?:,\d{3})*(?:\.\d+)?\s*\)?)\s*%/i;
+  const profM = text.match(profRegex);
+  if (profM?.[2]) {
+    const val = parseSignedPct(profM[2].replace(/[()]/g, ""), profM[1] + (profM[2].includes("(") ? " (" : ""));
+    if (val !== null) out.profitGrowthPct = val;
+  }
+
+  // Debt-to-Equity ratio
+  if (/\b(?:debt[\s-]*free|zero\s+debt|nil\s+debt)\b/i.test(text)) {
+    out.debtToEquity = 0;
+  } else {
+    const deM = text.match(/(?:debt[\s\-/]*to[\s\-/]*equity(?:\s+ratio)?|debt\s*\/\s*equity|\bd\s*\/\s*e\b(?:\s+ratio)?|gearing\s+ratio)\s*(?:is|of|at|:|=|-)?\s*(\d+(?:\.\d+)?)\s*x?/i);
+    if (deM?.[1]) {
+      const val = Number.parseFloat(deM[1]);
+      if (Number.isFinite(val) && val >= 0 && val <= 50) out.debtToEquity = round2(val);
+    }
+  }
+
+  // Promoter pledge %
+  if (/(?:promoter\s+)?pledg(?:e|ed|ing)(?:\s+shares?)?\s*(?:is|of|at|:|=|-)?\s*(?:nil|zero|none|n\/a)\b/i.test(text) || /\bno\s+promoter\s+(?:shares?\s+)?pledg/i.test(text)) {
+    out.promoterPledgePct = 0;
+  } else {
+    const pledgeM = text.match(/(?:promoter\s+)?pledg(?:e|ed|ing)[^%\n]{0,30}?(\d+(?:\.\d+)?)\s*%/i);
+    if (pledgeM?.[1]) {
+      const val = Number.parseFloat(pledgeM[1]);
+      if (Number.isFinite(val) && val >= 0 && val <= 100) out.promoterPledgePct = round2(val);
+    }
+  }
+
+  // Operating cash flow
+  const cfoLine = text.match(/(?:operating\s+cash\s+flow|cash\s+(?:flow\s+)?from\s+operat(?:ing\s+activities|ions)|cash\s+generated\s+from\s+operations|\bcfo\b)[^\n.]{0,55}/i);
+  if (cfoLine?.[0]) {
+    const seg = cfoLine[0];
+    if (/(?:negative|outflow|used\s+in|deficit|-\s*(?:₹|rs\.?|inr|\$)?\s*\d|\(\s*(?:₹|rs\.?|inr|\$)?\s*\d)/i.test(seg)) {
+      out.operatingCashFlowPositive = false;
+    } else if (/(?:positive|inflow|generated|surplus|\+\s*(?:₹|rs\.?|inr|\$)?\s*\d|(?::|=|is|of)\s*(?:₹|rs\.?|inr|\$)?\s*\d)/i.test(seg)) {
+      out.operatingCashFlowPositive = true;
+    }
+  }
+
+  // Auditor remarks
+  if (/\b(?:qualified\s+opinion|adverse\s+opinion|going\s+concern|disclaimer\s+of\s+opinion|material\s+weakness|auditor\s+red\s+flag)\b/i.test(text)) {
+    out.auditorRedFlag = true;
+  } else if (/\b(?:unqualified\s+opinion|unmodified\s+opinion|clean\s+opinion|clean\s+audit|clean\s+report|auditor(?:\s+note|\s+report)?\s*[:\-]?\s*clean|no\s+qualification)\b/i.test(text)) {
+    out.auditorRedFlag = false;
+  }
+
+  return out;
+}
 
 export function scoreFilingSafety(metrics: FilingMetrics): {
   healthScore: number;
