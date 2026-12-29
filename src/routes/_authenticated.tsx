@@ -33,7 +33,7 @@ function Authenticated() {
       </main>
     );
   }
-  if (!ws.profile.onboarded) return <Navigate to="/onboarding" />;
+  if (!ws.profile.onboarded && !pending) return <Navigate to="/onboarding" />;
   return (
     <Shell>
       <Outlet />

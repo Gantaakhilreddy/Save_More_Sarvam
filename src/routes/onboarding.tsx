@@ -20,6 +20,7 @@ function Onboarding() {
   const { lang, setLang, t } = useI18n();
   const ws = useLife((s) => s.ws);
   const refresh = useLife((s) => s.refresh);
+  const markOnboarded = useLife((s) => s.markOnboarded);
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [timezone, setTimezone] = useState("Asia/Kolkata");
@@ -60,8 +61,19 @@ function Onboarding() {
         setBusy(false);
         return;
       }
-      // Refresh workspace in the background and navigate immediately — zero full-page reload.
-      void refresh();
+      // Update local state immediately so /_authenticated never bounces back to /onboarding,
+      // then wait for the fresh workspace snapshot (including any sample data) before navigating.
+      if (user) {
+        markOnboarded({
+          userId: user.id,
+          preferredName: name.trim(),
+          timezone: timezone.trim() || "UTC",
+          currency: currency || "USD",
+          locale: locale || "en",
+          focusAreas: focus,
+        });
+      }
+      await refresh();
       await navigate({ to: "/home", replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not finish setup.");

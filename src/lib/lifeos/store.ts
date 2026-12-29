@@ -8,6 +8,14 @@ type State = {
   pending: boolean;
   error: string | null;
   refresh: () => Promise<void>;
+  markOnboarded: (patch: {
+    userId: string;
+    preferredName: string;
+    timezone: string;
+    currency: string;
+    locale: string;
+    focusAreas: string[];
+  }) => void;
 };
 
 // Only the most recently requested refresh may replace the current snapshot.
@@ -28,6 +36,25 @@ export const useLife = create<State>((set) => ({
       const message = err instanceof Error ? err.message : "Could not load your workspace.";
       if (version === refreshVersion) set({ pending: false, error: message });
     }
+  },
+  markOnboarded: (patch) => {
+    set((state) => {
+      if (!state.ws || state.ws.profile.userId !== patch.userId) return state;
+      return {
+        ws: {
+          ...state.ws,
+          profile: {
+            ...state.ws.profile,
+            preferredName: patch.preferredName,
+            timezone: patch.timezone,
+            currency: patch.currency,
+            locale: patch.locale,
+            focusAreas: patch.focusAreas,
+            onboarded: true,
+          },
+        },
+      };
+    });
   },
 }));
 

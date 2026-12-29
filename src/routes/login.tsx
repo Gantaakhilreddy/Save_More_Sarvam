@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { ArrowLeft, KeyRound, MailCheck, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Mark } from "@/components/life/mark";
@@ -7,10 +8,23 @@ import { WorkspaceIntro } from "@/components/life/workspace-intro";
 import { authClient, GROK_PROVIDERS, signIn } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
+const getOAuthConfig = createServerFn({ method: "GET" }).handler(async () => {
+  const authDisabled = process.env.VITE_AUTH_ENABLED?.trim() === "false";
+  const directGoogle =
+    !authDisabled &&
+    Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim());
+  const hasExplicitGrokBroker =
+    !authDisabled &&
+    Boolean(process.env.GROK_AUTH_CLIENT_ID?.trim() && process.env.GROK_AUTH_CLIENT_SECRET?.trim());
+  return { directGoogle, hasExplicitGrokBroker };
+});
+
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>): { mode: "in" | "up" } => ({
+  validateSearch: (search: Record<string, unknown>): { mode: "in" | "up"; error?: string } => ({
     mode: search.mode === "in" ? "in" : "up",
+    ...(typeof search.error === "string" && search.error ? { error: search.error } : {}),
   }),
+  loader: () => getOAuthConfig(),
   component: LoginPage,
 });
 
@@ -40,8 +54,16 @@ function friendlyAuthError(message: string | undefined, mode: "in" | "up"): stri
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { mode: initialMode } = Route.useSearch();
+  const { mode: initialMode, error: oauthError } = Route.useSearch();
+  const { directGoogle, hasExplicitGrokBroker } = Route.useLoaderData();
   const { user, isPending } = useCurrentUserState();
+  const inSandboxPreview =
+    typeof window !== "undefined" && window.location.hostname.endsWith(".grok-sandbox.com");
+  const brokerProviders =
+    inSandboxPreview || hasExplicitGrokBroker
+      ? GROK_PROVIDERS.filter((p) => !(directGoogle && p.idp === "google"))
+      : [];
+  const hasAnyOAuth = directGoogle || brokerProviders.length > 0;
   const [mode, setMode] = useState<"in" | "up">(initialMode);
   const [step, setStep] = useState<"form" | "verify" | "forgot-email" | "forgot-otp" | "forgot-password">("form");
   const [pendingEmail, setPendingEmail] = useState("");
@@ -56,7 +78,9 @@ function LoginPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    oauthError ? `Sign-in failed (${oauthError.replace(/_/g, " ")}). Please try again.` : "",
+  );
   const [busy, setBusy] = useState(false);
   const redirectingRef = useRef(false);
 
@@ -379,6 +403,30 @@ function LoginPage() {
     }
   }
 
+  async function signInWithGoogle() {
+    setError("");
+    setBusy(true);
+    try {
+      const res = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/home",
+        errorCallbackURL: "/login",
+        disableRedirect: true,
+      });
+      if (res.error) {
+        setError(res.error.message || "Google sign-in failed. Please try again.");
+        setBusy(false);
+        return;
+      }
+      if (res.data?.url) {
+        window.location.href = res.data.url;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in didn't finish.");
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="fundie-auth-shell grid min-h-screen lg:grid-cols-2">
       <WorkspaceIntro />
@@ -630,9 +678,20 @@ function LoginPage() {
                   ) : mode === "up" ? "Create account" : "Sign in"}
                 </Button>
               </form>
-              {GROK_PROVIDERS.length > 0 ? (
+              {hasAnyOAuth ? (
                 <div className="mt-5 space-y-2">
-                  {GROK_PROVIDERS.map((p) => (
+                  {directGoogle ? (
+                    <Button intent="quiet" className="w-full" type="button" disabled={busy} onClick={() => void signInWithGoogle()}>
+                      <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                      </svg>
+                      Continue with Google
+                    </Button>
+                  ) : null}
+                  {brokerProviders.map((p) => (
                     <Button key={p.providerId} intent="quiet" className="w-full" type="button" disabled={busy} onClick={() => void provider(p.providerId)}>
                       Continue with {p.label}
                     </Button>
@@ -650,7 +709,7 @@ function LoginPage() {
           )}
           <p className="mt-4 text-center text-xs text-muted">
             Password reset requires a 6-digit OTP sent to your registered email.
-            {GROK_PROVIDERS.length > 0 ? " Google and X sign-in are also available." : ""}
+            {directGoogle ? " Google sign-in is also available." : brokerProviders.length > 0 ? " Google and X sign-in are also available." : ""}
           </p>
         </div>
       </section>
