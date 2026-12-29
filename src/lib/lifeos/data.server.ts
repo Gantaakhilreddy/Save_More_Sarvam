@@ -369,7 +369,7 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     () => sql<Row>`select * from calendar_sync_runs where user_id = ${userId} order by id desc limit 30`,
     () => sql<Row>`select * from trip_expenses where user_id = ${userId} order by spent_on desc, id desc limit 200`,
     () => sql<Row>`select * from ai_audit_logs where user_id = ${userId} order by id desc limit 50`,
-  ], 8));
+  ], 2));
 
 
   const subs = new Map<number, Subtask[]>();

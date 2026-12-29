@@ -45,10 +45,52 @@ export interface Sql {
  * `getSql()`). A failed init clears its slot so the next call retries.
  */
 const globalRef = globalThis as typeof globalThis & {
+  __pgPool__?: import("pg").Pool;
   __pgSqlPromise__?: Promise<Sql>;
   __pgliteInstance__?: Promise<import("@electric-sql/pglite").PGlite>;
   __pgliteMigrateChain__?: Promise<void>;
 };
+
+function pgPoolMax(): number {
+  const raw = typeof process !== "undefined" ? process.env.PG_POOL_MAX : undefined;
+  if (!raw) return 2;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed)) return 2;
+  return Math.max(1, Math.min(20, parsed));
+}
+
+function resolveDbSchema(): string | undefined {
+  const dbSchema =
+    typeof process !== "undefined" ? process.env.DB_SCHEMA?.trim() : undefined;
+  return dbSchema && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(dbSchema) ? dbSchema : undefined;
+}
+
+/**
+ * Shared Postgres pool across app queries and Better Auth so each serverless
+ * instance stays well within Supabase/Neon connection limits.
+ */
+export function getSharedPgPool(
+  PoolCtor: typeof import("pg").Pool,
+): import("pg").Pool | undefined {
+  if (!databaseUrl) return undefined;
+  if (globalRef.__pgPool__) return globalRef.__pgPool__;
+  const safeSchema = resolveDbSchema();
+  const pool = new PoolCtor({
+    connectionString: databaseUrl,
+    max: pgPoolMax(),
+    idleTimeoutMillis: 5_000,
+    connectionTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
+    ...(safeSchema ? { options: `-c search_path=${safeSchema}` } : {}),
+  });
+  if (safeSchema) {
+    pool.on("connect", (client) => {
+      void client.query(`SET search_path TO "${safeSchema}"`);
+    });
+  }
+  globalRef.__pgPool__ = pool;
+  return pool;
+}
 
 /**
  * Result-type parity: Postgres sends every value as text plus a type OID — the
@@ -88,24 +130,13 @@ function toSql(run: Run): Sql {
 function createNeonSql(): Promise<Sql> {
   globalRef.__pgSqlPromise__ ??= (async () => {
     // Regular Postgres driver: node-postgres (`pg`) — works directly with Neon/Supabase.
-    // Supports optional private Postgres schema isolation via DB_SCHEMA (e.g. "lifeos_mvp").
+    // Reuses the shared global pool (also used by Better Auth) with a small serverless cap.
     const { Pool, types } = await import("pg");
     types.setTypeParser(OID_INT8, Number);
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
-    const dbSchema =
-      typeof process !== "undefined" ? process.env.DB_SCHEMA?.trim() : undefined;
-    const safeSchema =
-      dbSchema && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(dbSchema) ? dbSchema : undefined;
-    const pool = new Pool({
-      connectionString: databaseUrl,
-      ...(safeSchema ? { options: `-c search_path=${safeSchema}` } : {}),
-    });
-    if (safeSchema) {
-      pool.on("connect", (client) => {
-        void client.query(`SET search_path TO "${safeSchema}"`);
-      });
-    }
+    const pool = getSharedPgPool(Pool);
+    if (!pool) throw new Error("DATABASE_URL is not configured");
     return toSql(async <T>(text: string, params: unknown[]) => {
       const res = await pool.query(text, params);
       return res.rows as T[];
