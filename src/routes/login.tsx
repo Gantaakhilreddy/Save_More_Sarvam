@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, MailCheck, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Mark } from "@/components/life/mark";
 import { Button, Field, TextInput } from "@/components/life/ui";
 import { WorkspaceIntro } from "@/components/life/workspace-intro";
@@ -43,6 +43,12 @@ function LoginPage() {
   const { mode: initialMode } = Route.useSearch();
   const { user, isPending } = useCurrentUserState();
   const [mode, setMode] = useState<"in" | "up">(initialMode);
+  const [step, setStep] = useState<"form" | "verify">("form");
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [postVerifyRoute, setPostVerifyRoute] = useState<"/onboarding" | "/home">("/onboarding");
+  const [otp, setOtp] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [info, setInfo] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,11 +56,51 @@ function LoginPage() {
   const [busy, setBusy] = useState(false);
   const redirectingRef = useRef(false);
 
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const id = window.setTimeout(() => setResendCooldown((v) => Math.max(0, v - 1)), 1000);
+    return () => window.clearTimeout(id);
+  }, [resendCooldown]);
+
   if (!isPending && user && !redirectingRef.current) return <Navigate to="/home" />;
+
+  function captureIssuedToken(data: unknown) {
+    const issued = data && typeof data === "object" && "token" in data ? (data as { token?: unknown }).token : "";
+    if (typeof issued === "string" && issued) {
+      try {
+        window.sessionStorage.setItem(BEARER_KEY, issued);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  async function enterVerifyStep(targetEmail: string, nextRoute: "/onboarding" | "/home", triggerSend: boolean) {
+    setPendingEmail(targetEmail);
+    setPostVerifyRoute(nextRoute);
+    setOtp("");
+    setError("");
+    setInfo("");
+    setStep("verify");
+    setResendCooldown(60);
+    if (triggerSend) {
+      const sendRes = await authClient.emailOtp.sendVerificationOtp({
+        email: targetEmail,
+        type: "email-verification",
+      });
+      if (sendRes.error) {
+        setError(sendRes.error.message || "Could not send verification code. Click Resend to retry.");
+        setResendCooldown(0);
+        return;
+      }
+    }
+    setInfo(`We sent a 6-digit verification code to ${targetEmail}. Check your inbox (and spam folder).`);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    setInfo("");
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail.includes("@")) {
       setError("Enter a valid email.");
@@ -81,24 +127,84 @@ function LoginPage() {
             fetchOptions: { onSuccess: (ctx) => rememberSession(ctx.response) },
           });
       if (result.error) {
+        const rawMsg = (result.error.message || "").toLowerCase();
+        const code = ("code" in result.error ? String(result.error.code || "") : "").toUpperCase();
+        // If returning user hasn't verified email yet, send a fresh OTP and open verification step.
+        if (code === "EMAIL_NOT_VERIFIED" || rawMsg.includes("not verified") || rawMsg.includes("verify your email")) {
+          await enterVerifyStep(cleanEmail, "/home", true);
+          return;
+        }
         const message = friendlyAuthError(result.error.message, mode);
         if (mode === "up" && /already has an account/i.test(message)) setMode("in");
         setError(message);
         return;
       }
-      const issued = result.data && "token" in result.data ? result.data.token : "";
-      if (typeof issued === "string" && issued) {
-        try {
-          window.sessionStorage.setItem(BEARER_KEY, issued);
-        } catch {
-          /* ignore */
-        }
+
+      // On sign-up with requireEmailVerification: true, Better Auth creates an unverified user and sends the OTP (no token).
+      const userObj = result.data && "user" in result.data ? result.data.user : null;
+      const verified = Boolean(userObj && typeof userObj === "object" && "emailVerified" in userObj && userObj.emailVerified);
+      if (mode === "up" && !verified) {
+        await enterVerifyStep(cleanEmail, "/onboarding", false);
+        return;
       }
-      // Go straight to onboarding for new accounts or home for returning users — no extra getSession() or full reload.
+
+      captureIssuedToken(result.data);
       redirectingRef.current = true;
       await navigate({ to: mode === "up" ? "/onboarding" : "/home", replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't work. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifyOtp(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    const code = otp.replace(/\D/g, "").slice(0, 6);
+    if (code.length !== 6) {
+      setError("Enter the 6-digit code sent to your email.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await authClient.emailOtp.verifyEmail({
+        email: pendingEmail,
+        otp: code,
+        fetchOptions: { onSuccess: (ctx) => rememberSession(ctx.response) },
+      });
+      if (res.error) {
+        setError(res.error.message || "Invalid or expired code. Please try again.");
+        return;
+      }
+      captureIssuedToken(res.data);
+      redirectingRef.current = true;
+      await navigate({ to: postVerifyRoute, replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not verify the code.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendOtp() {
+    if (resendCooldown > 0 || !pendingEmail) return;
+    setError("");
+    setInfo("");
+    setBusy(true);
+    try {
+      const res = await authClient.emailOtp.sendVerificationOtp({
+        email: pendingEmail,
+        type: "email-verification",
+      });
+      if (res.error) {
+        setError(res.error.message || "Could not resend the code. Try again shortly.");
+        return;
+      }
+      setResendCooldown(60);
+      setInfo(`A new 6-digit code was sent to ${pendingEmail}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not resend the code.");
     } finally {
       setBusy(false);
     }
@@ -125,53 +231,105 @@ function LoginPage() {
             <span className="font-display text-2xl font-bold tracking-tight">LifeOS</span>
           </Link>
           <span className="fundie-pill-tag mb-3 inline-flex items-center gap-1.5">
-            <Sparkles className="size-3.5" />
-            Workspace access
+            {step === "verify" ? <MailCheck className="size-3.5" /> : <Sparkles className="size-3.5" />}
+            {step === "verify" ? "Email verification" : "Workspace access"}
           </span>
-          <h1 className="font-display text-4xl font-bold tracking-tight">
-            {mode === "up" ? "Create your space" : "Welcome back"}
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            {step === "verify" ? "Check your inbox" : mode === "up" ? "Create your space" : "Welcome back"}
           </h1>
           <p className="mt-2 text-sm text-muted">
-            Fast setup with email and password. Google and X are optional.
+            {step === "verify"
+              ? `Enter the 6-digit OTP we sent to ${pendingEmail} to verify your email and continue.`
+              : "Fast setup with email and password. New accounts are verified with a 6-digit email OTP."}
           </p>
-          <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-3.5">
-            {mode === "up" ? (
-              <Field label="Name">
-                <TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="What should we call you?" required />
+
+          {step === "verify" ? (
+            <form onSubmit={(e) => void verifyOtp(e)} className="mt-6 space-y-3.5">
+              <Field label="6-digit OTP code">
+                <TextInput
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="123456"
+                  className="text-center font-mono text-2xl font-bold tracking-[0.35em]"
+                  autoFocus
+                  required
+                />
               </Field>
-            ) : null}
-            <Field label="Email">
-              <TextInput type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required />
-            </Field>
-            <Field label="Password">
-              <TextInput type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="At least 8 characters" required minLength={8} />
-            </Field>
-            {error ? <p className="rounded-2xl bg-danger/10 px-3.5 py-2 text-sm font-medium text-danger" role="alert">{error}</p> : null}
-            <Button type="submit" intent="lime" className="h-12 w-full text-base font-bold" disabled={busy}>
-              {busy ? (
-                <span className="inline-flex items-center gap-2">
-                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  {mode === "up" ? "Creating account…" : "Signing in…"}
-                </span>
-              ) : mode === "up" ? "Create account" : "Sign in"}
-            </Button>
-          </form>
-          {GROK_PROVIDERS.length > 0 ? (
-            <div className="mt-5 space-y-2">
-              {GROK_PROVIDERS.map((p) => (
-                <Button key={p.providerId} intent="quiet" className="w-full" type="button" disabled={busy} onClick={() => void provider(p.providerId)}>
-                  Continue with {p.label}
+              {info ? <p className="rounded-2xl bg-good-soft px-3.5 py-2 text-xs font-semibold text-good">{info}</p> : null}
+              {error ? <p className="rounded-2xl bg-danger/10 px-3.5 py-2 text-sm font-medium text-danger" role="alert">{error}</p> : null}
+              <Button type="submit" intent="lime" className="h-12 w-full text-base font-bold" disabled={busy || otp.length !== 6}>
+                {busy ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    Verifying…
+                  </span>
+                ) : "Verify & continue"}
+              </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => { setStep("form"); setOtp(""); setError(""); setInfo(""); }}
+                  className="inline-flex items-center gap-1 font-semibold text-muted hover:text-ink"
+                >
+                  <ArrowLeft className="size-3.5" /> Change email
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || resendCooldown > 0}
+                  onClick={() => void resendOtp()}
+                  className="font-semibold text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : "Resend OTP"}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-3.5">
+                {mode === "up" ? (
+                  <Field label="Name">
+                    <TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="What should we call you?" required />
+                  </Field>
+                ) : null}
+                <Field label="Email">
+                  <TextInput type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required />
+                </Field>
+                <Field label="Password">
+                  <TextInput type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="At least 8 characters" required minLength={8} />
+                </Field>
+                {error ? <p className="rounded-2xl bg-danger/10 px-3.5 py-2 text-sm font-medium text-danger" role="alert">{error}</p> : null}
+                <Button type="submit" intent="lime" className="h-12 w-full text-base font-bold" disabled={busy}>
+                  {busy ? (
+                    <span className="inline-flex items-center gap-2">
+                      <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      {mode === "up" ? "Sending OTP…" : "Signing in…"}
+                    </span>
+                  ) : mode === "up" ? "Create account" : "Sign in"}
                 </Button>
-              ))}
-            </div>
-          ) : null}
-          <button
-            type="button"
-            className="mt-5 block w-full rounded-full py-2 text-center text-sm font-semibold text-accent transition-colors hover:bg-accent-soft"
-            onClick={() => { setMode(mode === "up" ? "in" : "up"); setError(""); }}
-          >
-            {mode === "up" ? "Already have an account? Sign in" : "New here? Create an account"}
-          </button>
+              </form>
+              {GROK_PROVIDERS.length > 0 ? (
+                <div className="mt-5 space-y-2">
+                  {GROK_PROVIDERS.map((p) => (
+                    <Button key={p.providerId} intent="quiet" className="w-full" type="button" disabled={busy} onClick={() => void provider(p.providerId)}>
+                      Continue with {p.label}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                className="mt-5 block w-full rounded-full py-2 text-center text-sm font-semibold text-accent transition-colors hover:bg-accent-soft"
+                onClick={() => { setMode(mode === "up" ? "in" : "up"); setError(""); setInfo(""); }}
+              >
+                {mode === "up" ? "Already have an account? Sign in" : "New here? Create an account"}
+              </button>
+            </>
+          )}
           <p className="mt-4 text-center text-xs text-muted">
             Password reset by email isn't connected. If you use Google or X, sign in that way.
           </p>
