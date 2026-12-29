@@ -101,7 +101,7 @@ export function Badge({
     outlook: "bg-sky-500/12 text-sky-700 dark:text-sky-300",
   }[tone];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium", styles, className)}>
+    <span className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium", styles, className)}>
       {children}
     </span>
   );
@@ -154,12 +154,12 @@ export function Modal({
 
 export function PageHead({ title, lede, action }: { title: string; lede?: string; action?: ReactNode }) {
   return (
-    <div className="fundie-card page-heading mb-6 flex flex-wrap items-center justify-between gap-4 border-accent/25 bg-gradient-to-br from-accent-soft/65 via-card to-card p-5 sm:p-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{title}</h1>
+    <div className="fundie-card page-heading mb-6 flex flex-col gap-4 border-accent/25 bg-gradient-to-br from-accent-soft/65 via-card to-card p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-6">
+      <div className="min-w-0 flex-1">
+        <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{title}</h1>
         {lede ? <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">{lede}</p> : null}
       </div>
-      {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
+      {action ? <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">{action}</div> : null}
     </div>
   );
 }

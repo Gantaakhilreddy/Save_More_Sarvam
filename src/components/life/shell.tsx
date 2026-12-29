@@ -352,11 +352,11 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className={cn("workspace-body md:ps-60", collapsed && "md:ps-16")}>
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line/80 bg-card/82 px-4 backdrop-blur-xl sm:px-8">
-          <Link to="/home" className="flex items-center gap-2 md:hidden">
+      <div className={cn("workspace-body min-w-0 md:ps-60", collapsed && "md:ps-16")}>
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-1.5 border-b border-line/80 bg-card/85 px-3 backdrop-blur-xl sm:h-16 sm:gap-2 sm:px-6 lg:px-8">
+          <Link to="/home" className="flex shrink-0 items-center gap-1.5 md:hidden">
             <Mark className="size-7" />
-            <span className="font-display text-lg">LifeOS</span>
+            <span className="font-display text-base font-semibold sm:text-lg">LifeOS</span>
           </Link>
           <div className="hidden items-center gap-2 text-sm text-muted md:flex" aria-label="Current location">
             <Link to={path === "/money" ? "/money" : "/home"} className="motion-control hover:text-ink">
@@ -375,9 +375,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => { setQuery(""); setPalette(true); }}
-            className="ms-auto flex h-10 items-center gap-2.5 rounded-full border border-line bg-card/80 px-3.5 text-sm text-muted shadow-xs transition-[background-color,border-color,box-shadow] duration-200 hover:border-ink/20 hover:bg-card hover:text-ink"
+            aria-label={t("common.search")}
+            className="ms-auto flex size-9 shrink-0 items-center justify-center gap-2.5 rounded-full border border-line bg-card/80 text-sm text-muted shadow-xs transition-[background-color,border-color,box-shadow] duration-200 hover:border-ink/20 hover:bg-card hover:text-ink sm:h-10 sm:w-auto sm:px-3.5"
           >
-            <Search className="size-4" />
+            <Search className="size-4 shrink-0" />
             <span className="hidden sm:inline">{t("common.search")}…</span>
             <kbd className="hidden rounded-md border border-line bg-paper px-1.5 py-0.5 text-[10px] font-medium text-muted sm:inline">Ctrl K</kbd>
           </button>
@@ -386,11 +387,11 @@ export function Shell({ children }: { children: ReactNode }) {
             type="button"
             aria-label={t("nav.notifications")}
             onClick={() => setNotes((v) => !v)}
-            className="relative grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-ink/6 hover:text-ink"
+            className="relative grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-ink/6 hover:text-ink sm:size-10"
           >
             <Bell className="size-4" />
             {unread > 0 ? (
-              <span className="absolute end-2 top-2 flex size-2.5 text-accent">
+              <span className="absolute end-1.5 top-1.5 flex size-2.5 text-accent sm:end-2 sm:top-2">
                 <span className="live-dot size-2.5" />
               </span>
             ) : null}
@@ -399,34 +400,34 @@ export function Shell({ children }: { children: ReactNode }) {
             type="button"
             aria-label={t("nav.toggleTheme")}
             onClick={toggleTheme}
-            className="motion-control grid size-10 place-items-center rounded-full text-muted hover:bg-ink/6 hover:text-ink"
+            className="motion-control grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-ink/6 hover:text-ink sm:size-10"
           >
             {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </button>
         </header>
-        <main ref={contentRef} id="content" tabIndex={-1} className="route-surface mx-auto w-full max-w-[92rem] px-4 py-7 pb-28 sm:px-8 lg:py-9 md:pb-12">
-          <div key={path} className="route-enter">
+        <main ref={contentRef} id="content" tabIndex={-1} className="route-surface mx-auto w-full max-w-[92rem] min-w-0 overflow-x-clip px-3.5 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-12 lg:px-8 lg:py-9">
+          <div key={path} className="route-enter min-w-0">
             {children}
           </div>
         </main>
       </div>
 
-      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t-2 border-line bg-card/95 backdrop-blur-xl md:hidden">
+      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t-2 border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
         {MOBILE.map((item) => {
           const Icon = item.icon;
           const active = path === item.to;
           return (
-            <Link key={item.to} to={item.to} className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold transition-transform", active ? "scale-105 text-accent" : "text-muted")}>
+            <Link key={item.to} to={item.to} className={cn("flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-bold transition-transform sm:text-[11px]", active ? "text-accent" : "text-muted")}>
               <span className={cn("grid size-8 place-items-center rounded-full transition-all", active && "bg-[var(--lime)] text-[#0f3217] shadow-[0_2px_0_#1f9849]")}>
                 <Icon className="size-4" />
               </span>
-              {t(item.labelKey)}
+              <span className="max-w-full truncate">{t(item.labelKey)}</span>
             </Link>
           );
         })}
-        <button type="button" onClick={() => setMore(true)} className="flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted">
+        <button type="button" onClick={() => setMore(true)} className="flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium text-muted sm:text-[11px]">
           <Menu className="size-5" />
-          {t("nav.more")}
+          <span className="max-w-full truncate">{t("nav.more")}</span>
         </button>
       </nav>
 

@@ -89,7 +89,7 @@ export function LanguageSelector({
   return (
     <label
       className={cn(
-        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-2.5 text-xs font-medium text-ink shadow-xs transition-colors hover:bg-ink/5",
+        "inline-flex h-9 max-w-full shrink items-center gap-1.5 rounded-full border border-line bg-card px-2 text-xs font-medium text-ink shadow-xs transition-colors hover:bg-ink/5 sm:px-2.5",
         className,
       )}
       title={t("common.selectLanguage")}
@@ -99,7 +99,7 @@ export function LanguageSelector({
         aria-label={ariaLabel || t("common.selectLanguage")}
         value={includeAuto && autoValue === "auto" ? "auto" : active}
         onChange={(e) => handleChange(e.target.value)}
-        className="max-w-[6.5rem] cursor-pointer bg-transparent text-xs font-medium text-ink outline-none"
+        className="min-w-0 max-w-[5.25rem] cursor-pointer bg-transparent text-xs font-medium text-ink outline-none sm:max-w-[7.5rem]"
       >
         {includeAuto ? <option value="auto">{t("assistant.autoDetect")}</option> : null}
         {SUPPORTED_LANGUAGES.map((l) => (

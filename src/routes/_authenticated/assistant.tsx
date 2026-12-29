@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FileText, Mail, Mic, Paperclip, Plus, Send, ShieldCheck, Sparkles, Square, Trash2, Volume2, X } from "lucide-react";
+import { ChevronDown, FileText, History, Mail, Mic, Paperclip, Plus, Send, ShieldCheck, Sparkles, Square, Trash2, Volume2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BillProposalCard } from "@/components/life/bill-proposal-card";
@@ -52,6 +52,7 @@ function Assistant() {
   const [playingId, setPlayingId] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [conversationId, setConversationId] = useState<number | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -315,8 +316,73 @@ function Assistant() {
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[16rem_1fr]">
-      <aside className="space-y-3">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-5">
+      {/* Mobile / tablet compact conversation bar */}
+      <div className="space-y-2 lg:hidden">
+        <div className="flex items-center gap-2">
+          <Button
+            intent="primary"
+            size="sm"
+            className="flex-1"
+            onClick={() => {
+              setConversationId(null);
+              setMessages([]);
+              setHistoryOpen(false);
+            }}
+          >
+            <Plus className="size-4" />
+            {t("assistant.newChat")}
+          </Button>
+          <Button
+            intent="quiet"
+            size="sm"
+            aria-expanded={historyOpen}
+            onClick={() => setHistoryOpen((v) => !v)}
+          >
+            <History className="size-4" />
+            <span>History ({ws.conversations.length})</span>
+            <ChevronDown className={cn("size-3.5 transition-transform", historyOpen && "rotate-180")} />
+          </Button>
+        </div>
+        {historyOpen ? (
+          <ul className="max-h-60 space-y-1 overflow-y-auto rounded-2xl border border-line bg-card p-2 shadow-card">
+            {ws.conversations.length === 0 ? (
+              <li className="px-3 py-2 text-xs text-muted">Your conversations appear here.</li>
+            ) : null}
+            {ws.conversations.map((c) => (
+              <li key={c.id} className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConversationId(c.id);
+                    setHistoryOpen(false);
+                  }}
+                  className={cn(
+                    "h-10 min-w-0 flex-1 truncate rounded-xl px-3 text-start text-sm transition-colors",
+                    conversationId === c.id ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-ink/5 hover:text-ink",
+                  )}
+                >
+                  {c.title}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Delete conversation"
+                  className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-danger/10 hover:text-danger"
+                  onClick={() => void deleteConversation({ data: { id: c.id } }).then(() => {
+                    if (conversationId === c.id) { setConversationId(null); setMessages([]); }
+                    void refresh();
+                  })}
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+
+      {/* Desktop persistent conversation rail */}
+      <aside className="hidden space-y-3 lg:block">
         <Button intent="primary" className="w-full" onClick={() => { setConversationId(null); setMessages([]); }}>
           <Plus className="size-4" />
           {t("assistant.newChat")}
@@ -332,7 +398,7 @@ function Assistant() {
                 type="button"
                 onClick={() => setConversationId(c.id)}
                 className={cn(
-                  "h-10 flex-1 truncate rounded-xl px-3 text-start text-sm transition-colors",
+                  "h-10 min-w-0 flex-1 truncate rounded-xl px-3 text-start text-sm transition-colors",
                   conversationId === c.id ? "bg-card font-medium text-ink shadow-card" : "text-muted hover:bg-ink/5 hover:text-ink",
                 )}
               >
@@ -341,7 +407,7 @@ function Assistant() {
               <button
                 type="button"
                 aria-label="Delete conversation"
-                className="grid size-8 place-items-center rounded-lg text-muted opacity-0 motion-control hover:bg-danger/10 hover:text-danger group-hover:opacity-100 focus:opacity-100"
+                className="grid size-8 shrink-0 place-items-center rounded-lg text-muted opacity-0 motion-control hover:bg-danger/10 hover:text-danger group-hover:opacity-100 focus:opacity-100"
                 onClick={() => void deleteConversation({ data: { id: c.id } }).then(() => {
                   if (conversationId === c.id) { setConversationId(null); setMessages([]); }
                   void refresh();
@@ -354,13 +420,14 @@ function Assistant() {
         </ul>
       </aside>
 
-      <section className="flex min-h-[72vh] flex-col">
+      <section className="flex min-w-0 flex-col">
         <SectionIntro
           icon={Sparkles}
           badge="Personal AI Assistant"
           title={t("assistant.title")}
           description="Ask about your own spending, bills, tasks, calendar, or goals in any of 10 Indian languages. You can also speak, upload receipts, check extra fees, or draft emails."
           tone="peri"
+          className="mb-4 sm:mb-6"
           action={
             <div className="flex flex-wrap items-center gap-2">
               <LanguageSelector
@@ -370,15 +437,16 @@ function Assistant() {
                 onAutoChange={(v) => setReplyLang(v)}
                 ariaLabel={t("assistant.replyLanguage")}
               />
-              <Badge tone="good"><ShieldCheck className="size-3" /> Personal-only</Badge>
+              <Badge tone="good"><ShieldCheck className="size-3 shrink-0" /> Personal-only</Badge>
             </div>
           }
         />
 
-        <div className="flex-1 space-y-4 pb-36">
+        <div className="flex min-h-[50vh] min-w-0 flex-1 flex-col">
+        <div className="flex-1 space-y-4 pb-6">
           {messages.length === 0 && !busy ? (
-            <div className="animate-page-in rounded-3xl bg-card p-6 shadow-card">
-              <p className="font-display text-2xl">Ask about your life & schedule</p>
+            <div className="animate-page-in rounded-2xl bg-card p-4 shadow-card sm:rounded-3xl sm:p-6">
+              <p className="font-display text-xl sm:text-2xl">Ask about your life & schedule</p>
               <p className="mt-1 text-sm text-muted">
                 Live streaming personal assistant with multi-step tool actions, deterministic financial math, and strict personal-only answers. Attach a receipt image or PDF to inspect and extract details.
               </p>
@@ -524,7 +592,7 @@ function Assistant() {
           </Button>
         ) : null}
         <form
-          className="sticky bottom-20 mt-4 rounded-3xl border border-line bg-card p-2 shadow-card transition-[border-color,box-shadow] focus-within:border-accent/60 focus-within:shadow-card-hover md:bottom-4"
+          className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 mt-auto rounded-3xl border border-line bg-card p-2 shadow-card transition-[border-color,box-shadow] focus-within:border-accent/60 focus-within:shadow-card-hover md:bottom-4"
           onSubmit={(e) => { e.preventDefault(); void send(text); }}
         >
           {attachment ? (
@@ -594,6 +662,7 @@ function Assistant() {
             </Button>
           </div>
         </form>
+        </div>
       </section>
     </div>
   );

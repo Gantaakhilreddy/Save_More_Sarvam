@@ -135,7 +135,7 @@ export function MoneyTabBar({
   return (
     <nav
       aria-label="Money sections"
-      className="fundie-card flex flex-wrap gap-2 bg-card p-2.5"
+      className="fundie-card flex flex-nowrap gap-2 overflow-x-auto bg-card p-2 snap-x snap-mandatory sm:flex-wrap sm:overflow-visible sm:p-2.5"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
@@ -147,7 +147,7 @@ export function MoneyTabBar({
             aria-pressed={isActive}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "motion-control btn-tactile inline-flex h-10 shrink-0 items-center gap-2 rounded-full border-2 px-3.5 text-xs font-extrabold tracking-wide sm:px-4 sm:text-sm",
+              "motion-control btn-tactile inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-full border-2 px-3.5 text-xs font-extrabold tracking-wide sm:px-4 sm:text-sm",
               isActive
                 ? tab.activeClass
                 : "border-line/90 bg-paper text-ink hover:border-accent/50 hover:bg-accent-soft/50",

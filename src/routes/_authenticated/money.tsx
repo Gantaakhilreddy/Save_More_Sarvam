@@ -810,7 +810,7 @@ function MoneyPage() {
                 <ul className="mt-3 space-y-2">
                   {recordedIncomeTx.map((t) => (
                     <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-paper/70 px-3 py-2 text-sm">
-                      <span className="flex flex-wrap items-center gap-2">
+                      <span className="flex min-w-0 flex-wrap items-center gap-2">
                         <span className="num text-xs text-muted">{t.occurredOn}</span>
                         <Badge tone="good">{t.category}</Badge>
                         <span className="font-medium">{t.note || "Income"}</span>
@@ -829,7 +829,7 @@ function MoneyPage() {
           <div className="space-y-4">
             {/* Filters */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative min-w-48 flex-1 sm:max-w-xs">
+              <div className="relative w-full min-w-0 flex-1 sm:min-w-48 sm:max-w-xs">
                 <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
                 <input
                   value={search}
@@ -851,7 +851,7 @@ function MoneyPage() {
                   {k}
                 </button>
               ))}
-              <Select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-9 w-36 rounded-full text-xs">
+              <Select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-9 w-full rounded-full text-xs sm:w-40">
                 <option value="all">All categories</option>
                 {allCategories.map((c) => <option key={c} value={c}>{c}</option>)}
               </Select>
@@ -863,7 +863,7 @@ function MoneyPage() {
               ) : (
                 filteredTx.slice(0, 80).map((t) => (
                   <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line/60 bg-card px-4 py-3 text-sm shadow-card">
-                    <span className="flex flex-wrap items-center gap-2">
+                    <span className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className="num text-xs text-muted">{t.occurredOn}</span>
                       <Badge tone={t.kind === "income" ? "good" : t.kind === "transfer" ? "accent" : "neutral"}>{t.category}</Badge>
                       <span className="font-medium">{t.note || t.merchant || t.kind}</span>
@@ -996,7 +996,7 @@ function MoneyPage() {
               <ul className="space-y-2 text-sm">
                 {billStatuses.map(({ bill: b, status }) => (
                   <li key={b.id} className={cn("flex flex-wrap items-center justify-between gap-2 rounded-xl bg-paper/70 px-3 py-2.5", paidFlash[b.id] && "is-done-card")}>
-                    <span className="flex flex-wrap items-center gap-2">
+                    <span className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className="font-medium">{b.name}</span>
                       <span className="num text-xs text-muted">{fmt(b.amountMinor, b.currency)} · {b.nextDue}</span>
                       <Badge tone={status === "overdue" ? "danger" : status === "due_soon" ? "warn" : status === "paid" ? "good" : status === "cancelled" ? "neutral" : "accent"}>

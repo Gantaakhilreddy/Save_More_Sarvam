@@ -374,7 +374,7 @@ export function BillFeeHunterPanel({
         <div className="mt-3 space-y-2">
           {fees.map((fee, idx) => (
             <div key={idx} className="flex flex-wrap items-end gap-2">
-              <div className="min-w-44 flex-1">
+              <div className="w-full min-w-0 sm:min-w-44 sm:flex-1">
                 <Field label="Extra Fee Label">
                   <TextInput
                     value={fee.label}
@@ -383,7 +383,7 @@ export function BillFeeHunterPanel({
                   />
                 </Field>
               </div>
-              <div className="w-36">
+              <div className="w-full sm:w-36">
                 <Field label="Amount">
                   <TextInput
                     value={fee.amount}

@@ -317,7 +317,7 @@ function TasksPage() {
           ))}
         </div>
 
-        <div className="relative min-w-52 flex-1 sm:max-w-xs">
+        <div className="relative w-full min-w-0 flex-1 sm:min-w-52 sm:max-w-xs">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input
             value={search}
@@ -564,7 +564,7 @@ function TasksPage() {
         <div className="space-y-3">
           <Field label="Title" hint="Required"><TextInput required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
           <Field label="Notes"><TextArea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Priority">
               <Select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
                 <option value="low">Low</option><option value="med">Medium</option><option value="high">High</option>

@@ -153,7 +153,7 @@ function Home() {
 
       {/* Vibrant Fundie Savings & Momentum Hero Strip */}
       <section className="stagger mt-6 grid gap-4 md:grid-cols-12" aria-label="Savings and momentum">
-        <Link to="/money" className="fundie-hero-lime flex flex-col justify-between p-5 md:col-span-7">
+        <Link to="/money" className="fundie-hero-lime flex min-w-0 flex-col justify-between p-4 sm:p-5 md:col-span-7">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0c3b19]/85">

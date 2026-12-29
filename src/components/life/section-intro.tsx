@@ -76,30 +76,34 @@ export function SectionIntro({
   return (
     <section
       className={cn(
-        "fundie-pop-bounce relative z-0 mb-10 block overflow-hidden rounded-[28px] border-2 p-5 transition-transform duration-300 sm:p-6",
+        "fundie-pop-bounce relative z-0 mb-6 block overflow-hidden rounded-[24px] border-2 p-4 transition-transform duration-300 sm:mb-8 sm:rounded-[28px] sm:p-6 lg:mb-10",
         style.card,
         className,
       )}
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 flex-1 space-y-2">
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider",
+              "inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider",
               style.pill,
             )}
           >
             <Icon className={cn("size-3.5 shrink-0", style.icon)} />
-            {badge}
+            <span className="truncate">{badge}</span>
           </span>
-          <h1 className="font-display text-3xl font-bold leading-[1.18] tracking-tight sm:text-4xl">
+          <h1 className="font-display text-2xl font-bold leading-[1.16] tracking-tight sm:text-3xl lg:text-4xl">
             {title}
           </h1>
           <p className={cn("max-w-2xl text-sm font-medium leading-relaxed sm:text-[15px]", style.desc)}>
             {description}
           </p>
         </div>
-        {action ? <div className="flex shrink-0 flex-wrap items-center gap-2 pt-1">{action}</div> : null}
+        {action ? (
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 md:w-auto md:max-w-[48%] md:shrink-0 md:justify-end md:pt-1">
+            {action}
+          </div>
+        ) : null}
       </div>
     </section>
   );

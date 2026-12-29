@@ -255,11 +255,11 @@ function CalendarPage() {
 
       {/* Controls */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none sm:gap-2">
           <Button size="icon" intent="quiet" aria-label="Previous" onClick={() => setCursor(shiftDay(anchor, view === "month" ? -30 : view === "week" ? -7 : -1))}>
             <ChevronLeft className="size-4" />
           </Button>
-          <h2 className="min-w-44 text-center font-display text-xl sm:text-2xl">{monthLabel}</h2>
+          <h2 className="min-w-0 flex-1 truncate text-center font-display text-lg sm:min-w-44 sm:flex-none sm:text-2xl">{monthLabel}</h2>
           <Button size="icon" intent="quiet" aria-label="Next" onClick={() => setCursor(shiftDay(anchor, view === "month" ? 30 : view === "week" ? 7 : 1))}>
             <ChevronRight className="size-4" />
           </Button>
@@ -283,13 +283,16 @@ function CalendarPage() {
       </div>
 
       {view === "month" ? (
-        <div className="overflow-hidden rounded-2xl bg-card p-2 shadow-card sm:p-3">
-          <div className="grid grid-cols-7 gap-1 pb-2">
+        <div className="overflow-x-auto rounded-2xl bg-card p-1.5 shadow-card sm:p-3">
+          <div className="grid grid-cols-7 gap-0.5 pb-2 sm:gap-1">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-              <div key={d} className="px-1.5 text-center text-[11px] font-medium uppercase tracking-wider text-muted">{d}</div>
+              <div key={d} className="px-0.5 text-center text-[10px] font-medium uppercase tracking-wider text-muted sm:px-1.5 sm:text-[11px]">
+                <span className="sm:hidden">{d.slice(0, 1)}</span>
+                <span className="hidden sm:inline">{d}</span>
+              </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
             {monthCells(anchor).map((day) => {
               const dayItems = itemsByDay.get(day.key) ?? [];
               const isToday = day.key === today;
@@ -301,7 +304,7 @@ function CalendarPage() {
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") openNew(day.key); }}
                   className={cn(
-                    "min-h-20 cursor-pointer rounded-xl p-1.5 text-start text-xs motion-control duration-150 hover:bg-paper sm:min-h-24",
+                    "min-h-14 min-w-0 cursor-pointer rounded-lg p-1 text-start text-xs motion-control duration-150 hover:bg-paper sm:min-h-24 sm:rounded-xl sm:p-1.5",
                     day.inMonth ? "bg-paper/45" : "opacity-45",
                     isToday && "bg-accent-soft/55 ring-1 ring-accent",
                   )}

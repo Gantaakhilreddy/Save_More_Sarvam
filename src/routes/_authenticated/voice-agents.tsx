@@ -333,7 +333,7 @@ function VoiceAgentsPage() {
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="space-y-3">
           {loading ? (
             <Card><p className="text-sm text-muted">{t("common.loading")}</p></Card>

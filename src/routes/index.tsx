@@ -18,7 +18,7 @@ function Landing() {
   return (
     <div className="landing-page min-h-screen bg-paper text-ink">
       <header className="landing-header sticky top-0 z-30 border-b border-line/80 bg-paper/80 backdrop-blur-xl">
-        <div className="landing-header-inner mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between px-4 sm:px-6">
+        <div className="landing-header-inner mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 sm:py-0">
           <Link to="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-85">
             <Mark />
             <span className="font-display text-xl tracking-tight">LifeOS</span>

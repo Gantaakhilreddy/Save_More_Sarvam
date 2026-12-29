@@ -112,7 +112,7 @@ function AdminPage() {
         <h2 className="mb-2 font-display text-2xl">Plan limits</h2>
         <div className="space-y-3">
           {data.plans.map((plan) => (
-            <form key={plan.id} className="grid gap-2 rounded-2xl bg-card p-4 shadow-card md:grid-cols-6" onSubmit={(e) => {
+            <form key={plan.id} className="grid grid-cols-2 gap-2 rounded-2xl bg-card p-4 shadow-card sm:grid-cols-3 lg:grid-cols-6" onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               void commit(() => updatePlanLimits({
@@ -126,7 +126,7 @@ function AdminPage() {
                 },
               }), "Limits updated");
             }}>
-              <p className="font-medium md:col-span-6">{plan.name}</p>
+              <p className="col-span-2 font-medium sm:col-span-3 lg:col-span-6">{plan.name}</p>
               <div className="flex h-10 items-center rounded-xl border border-line bg-paper px-3 text-xs font-medium text-muted" aria-label="Assistant limit">
                 Assistant: Unlimited
               </div>

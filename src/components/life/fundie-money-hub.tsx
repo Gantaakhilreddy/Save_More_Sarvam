@@ -325,7 +325,7 @@ export function FundieMoneyHub({
             </span>
           </div>
 
-          <div className="relative mx-auto my-2 h-48 w-full max-w-[340px]">
+          <div className="relative mx-auto my-2 h-48 w-full max-w-[340px] overflow-hidden">
             {/* Essentials Bubble — Periwinkle Blue */}
             <div
               className="fundie-bubble bg-gradient-to-br from-[#89a0ff] to-[#566df5]"

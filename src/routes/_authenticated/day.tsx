@@ -123,7 +123,7 @@ function DayPage() {
         </section>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[17rem_1fr]">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl bg-card p-4 shadow-card lg:sticky lg:top-20">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-display text-lg">Unscheduled</h3>
@@ -185,7 +185,7 @@ function DayPage() {
                 }}
                 onClick={() => { if (pickedTask) placeTask(pickedTask, hour); }}
                 className={cn(
-                  "relative grid min-h-14 grid-cols-[4rem_1fr] gap-3 rounded-xl border-t border-line/70 px-2 py-2.5 transition-colors duration-150 first:border-t-0",
+                  "relative grid min-h-14 grid-cols-[3.25rem_minmax(0,1fr)] gap-2 rounded-xl border-t border-line/70 px-1.5 py-2.5 transition-colors duration-150 first:border-t-0 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-3 sm:px-2",
                   isOver && "bg-accent-soft/70 ring-1 ring-accent",
                   pickedTask && "cursor-pointer hover:bg-accent-soft/35",
                   isNow && "bg-paper/60",
@@ -195,7 +195,7 @@ function DayPage() {
                   {label}
                   {isNow ? <span className="mt-1 block h-0.5 w-8 rounded-full bg-accent" /> : null}
                 </span>
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   {ev.map((e) => (
                     <div
                       key={e.id}
